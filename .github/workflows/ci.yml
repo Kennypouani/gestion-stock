@@ -1,10 +1,15 @@
 # ============================================================
-# INTÉGRATION CONTINUE — suites backend et parcours E2E
+# INTÉGRATION CONTINUE — fins de ligne, suites backend et parcours E2E
 #
-# Un seul travail : la commande `npm test` de gestion-stock/, qui
-# enchaîne les 4 suites backend puis Playwright. Le backend de test
-# tourne dans un dossier de données temporaire (DOSSIER_DONNEES) :
-# aucune donnée réelle n'est utilisée.
+# Deux travaux indépendants :
+#   • « fins-de-ligne » : échoue si un fichier versionné contient des
+#     fins de ligne CRLF (Windows). Le serveur Linux reçoit donc
+#     toujours des scripts et des fichiers de configuration en LF,
+#     même si .gitattributes est absent ou contourné.
+#   • « tests » : la commande `npm test` de gestion-stock/, qui
+#     enchaîne les 4 suites backend puis Playwright. Le backend de test
+#     tourne dans un dossier de données temporaire (DOSSIER_DONNEES) :
+#     aucune donnée réelle n'est utilisée.
 #
 # Le projet est dans le sous-dossier gestion-stock/ du dépôt.
 # ============================================================
@@ -17,6 +22,33 @@ on:
   workflow_dispatch:
 
 jobs:
+  fins-de-ligne:
+    name: Fins de ligne LF
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+
+    steps:
+      - name: Récupérer le code
+        uses: actions/checkout@v4
+
+      - name: Refuser les fichiers versionnés en CRLF
+        run: |
+          set -euo pipefail
+          # --eol lit le contenu réellement enregistré dans Git
+          # (colonne « i/ »), pas la copie de travail : un fichier
+          # édité sous Windows est contrôlé tel qu'il partira sur le
+          # serveur. Les fichiers binaires apparaissent en « i/none »
+          # et ne sont donc jamais signalés.
+          git ls-files --eol \
+            | awk -F'\t' '$1 ~ /^i\/(crlf|mixed)/ { print $2 }' > /tmp/crlf.txt
+          if [ -s /tmp/crlf.txt ]; then
+            echo "::error::Ces fichiers sont enregistrés avec des fins de ligne CRLF :"
+            sed 's/^/  /' /tmp/crlf.txt
+            echo "Corrigez avec : dos2unix <fichier>"
+            exit 1
+          fi
+          echo "OK : aucun fichier versionné en CRLF."
+
   tests:
     name: Backend + E2E
     runs-on: ubuntu-latest
