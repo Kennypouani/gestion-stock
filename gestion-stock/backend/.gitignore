@@ -1,0 +1,22 @@
+# ============================================================
+# SECRETS ET DONNÉES LOCALES — jamais versionnés
+# ============================================================
+
+# Configuration réelle (mots de passe, domaine, clés)
+.env
+.env.*
+!.env.example
+!.env.production.example
+
+# Base de données et sauvegardes produites par le serveur
+stock.db
+stock.db-journal
+stock.db-wal
+stock.db-shm
+sauvegardes/
+
+# Journaux et fichiers de verrou
+*.log
+*.pid
+
+node_modules

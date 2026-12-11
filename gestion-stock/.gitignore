@@ -2,6 +2,9 @@
 # jamais à versionner (elles contiennent la base et le .env).
 /sauvegardes-locales/
 
+# Archives du volume créées sur le serveur par deploiement/deploy.sh backup
+/sauvegardes-hote/
+
 # Captures d'écran de vérification : elles restent locales,
 # jamais versionnées (dossier créé au besoin).
 /docs/captures/
