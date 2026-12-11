@@ -11,6 +11,7 @@
 
 import { useState } from 'react';
 import { changerMotDePasse } from '../api';
+import { Icone } from './Icones';
 
 function ChangerMotDePasse({ onFerme, obligatoire = false, onTermine }) {
   const [ancien, setAncien] = useState('');
@@ -26,10 +27,10 @@ function ChangerMotDePasse({ onFerme, obligatoire = false, onTermine }) {
 
     // Contrôles avant d'envoyer (le serveur refait les siens)
     if (nouveau.length < 8) {
-      return setMessage({ type: 'erreur', texte: '❌ Le nouveau mot de passe doit faire au moins 8 caractères' });
+      return setMessage({ type: 'erreur', texte: 'Le nouveau mot de passe doit faire au moins 8 caractères' });
     }
     if (nouveau !== confirmation) {
-      return setMessage({ type: 'erreur', texte: '❌ La confirmation ne correspond pas' });
+      return setMessage({ type: 'erreur', texte: 'La confirmation ne correspond pas' });
     }
 
     setEnvoi(true);
@@ -41,7 +42,7 @@ function ChangerMotDePasse({ onFerme, obligatoire = false, onTermine }) {
       });
       setMessage({
         type: 'succes',
-        texte: `✅ ${reponse.message}${
+        texte: `${reponse.message}${
           reponse.autres_sessions_fermees > 0
             ? ` — ${reponse.autres_sessions_fermees} autre(s) session(s) fermée(s)`
             : ''
@@ -52,7 +53,7 @@ function ChangerMotDePasse({ onFerme, obligatoire = false, onTermine }) {
       setConfirmation('');
       if (obligatoire) setTermine(true);
     } catch (err) {
-      setMessage({ type: 'erreur', texte: `❌ ${err.message}` });
+      setMessage({ type: 'erreur', texte: `${err.message}` });
     } finally {
       setEnvoi(false);
     }
@@ -64,9 +65,9 @@ function ChangerMotDePasse({ onFerme, obligatoire = false, onTermine }) {
       <div className="modale-fond">
         <div className="modale modale-petite">
           <div className="modale-entete">
-            <h2>✅ Mot de passe enregistré</h2>
+            <h2><Icone nom="check" /> Mot de passe enregistré</h2>
           </div>
-          {message && <div className="message message-succes">{message.texte}</div>}
+          {message && <div className="message message-succes"><Icone nom="check" /> {message.texte}</div>}
           <div className="actions-formulaire">
             <button type="button" className="btn-principal" onClick={onTermine}>
               Continuer
@@ -81,9 +82,9 @@ function ChangerMotDePasse({ onFerme, obligatoire = false, onTermine }) {
     <div className="modale-fond" onClick={obligatoire ? undefined : onFerme}>
       <div className="modale modale-petite" onClick={(e) => e.stopPropagation()}>
         <div className="modale-entete">
-          <h2>{obligatoire ? '🔒 Nouveau mot de passe obligatoire' : '🔑 Changer mon mot de passe'}</h2>
+          <h2>{obligatoire ? <><Icone nom="cadenas" /> Nouveau mot de passe obligatoire</> : <><Icone nom="cle" /> Changer mon mot de passe</>}</h2>
           {!obligatoire && (
-            <button className="modale-fermer" onClick={onFerme}>✕</button>
+            <button className="modale-fermer" onClick={onFerme} aria-label="Fermer la fenêtre"><Icone nom="croix" /></button>
           )}
         </div>
 
@@ -96,7 +97,7 @@ function ChangerMotDePasse({ onFerme, obligatoire = false, onTermine }) {
 
         {message && (
           <div className={`message ${message.type === 'erreur' ? 'message-erreur' : 'message-succes'}`}>
-            {message.texte}
+            <Icone nom={message.type === 'erreur' ? 'alerte' : 'check'} /> {message.texte}
           </div>
         )}
 
@@ -134,7 +135,7 @@ function ChangerMotDePasse({ onFerme, obligatoire = false, onTermine }) {
           </div>
           <div className="actions-formulaire">
             <button type="submit" className="btn-principal" disabled={envoi}>
-              {envoi ? 'Enregistrement…' : '💾 Enregistrer'}
+              {envoi ? 'Enregistrement…' : <><Icone nom="enregistrer" /> Enregistrer</>}
             </button>
             {!obligatoire && (
               <button type="button" className="btn-secondaire" onClick={onFerme}>
@@ -145,7 +146,7 @@ function ChangerMotDePasse({ onFerme, obligatoire = false, onTermine }) {
         </form>
 
         <p className="note-securite">
-          🔒 Après le changement, vos autres sessions sont fermées automatiquement.
+          <Icone nom="cadenas" /> Après le changement, vos autres sessions sont fermées automatiquement.
         </p>
       </div>
     </div>

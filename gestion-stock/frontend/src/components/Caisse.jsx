@@ -7,11 +7,13 @@
 
 import { useState, useEffect } from 'react';
 import { getProduits, creerVente, getVentes } from '../api';
+import { SqueletteCatalogue } from './Squelettes';
+import { Icone } from './Icones';
 
 const MOYENS = [
-  { valeur: 'especes', libelle: '💵 Espèces' },
-  { valeur: 'carte', libelle: '💳 Carte bancaire' },
-  { valeur: 'mobile', libelle: '📱 Paiement mobile' },
+  { valeur: 'especes', libelle: 'Espèces' },
+  { valeur: 'carte', libelle: 'Carte bancaire' },
+  { valeur: 'mobile', libelle: 'Paiement mobile' },
 ];
 
 const FCFA = (montant) =>
@@ -27,11 +29,13 @@ function Caisse({ utilisateur }) {
   const [message, setMessage] = useState(null);
   const [ticket, setTicket] = useState(null); // ticket fraîchement encaissé
   const [envoi, setEnvoi] = useState(false);
+  const [chargementCatalogue, setChargementCatalogue] = useState(true);
 
   useEffect(() => {
     getProduits()
       .then(setProduits)
-      .catch((e) => afficher('erreur', e.message));
+      .catch((e) => afficher('erreur', e.message))
+      .finally(() => setChargementCatalogue(false));
   }, []);
 
   function afficher(type, texte) {
@@ -49,13 +53,13 @@ function Caisse({ utilisateur }) {
   // --- Ajout au panier (jamais plus que le stock disponible) ---
   function ajouter(produit) {
     if (produit.quantite <= 0) {
-      return afficher('erreur', `❌ « ${produit.nom} » est en rupture de stock`);
+      return afficher('erreur', `« ${produit.nom} » est en rupture de stock`);
     }
     setPanier((ancien) => {
       const dejaLa = ancien.find((l) => l.produit.id === produit.id);
       if (dejaLa) {
         if (dejaLa.quantite >= produit.quantite) {
-          afficher('erreur', `❌ Stock insuffisant pour « ${produit.nom} » (${produit.quantite} max)`);
+          afficher('erreur', `Stock insuffisant pour « ${produit.nom} » (${produit.quantite} max)`);
           return ancien;
         }
         return ancien.map((l) =>
@@ -74,7 +78,7 @@ function Caisse({ utilisateur }) {
         const max = l.produit.quantite;
         if (Number.isNaN(qte) || qte < 1) return { ...l, quantite: 1 };
         if (qte > max) {
-          afficher('erreur', `❌ Stock insuffisant : ${max} unité(s) maximum`);
+          afficher('erreur', `Stock insuffisant : ${max} unité(s) maximum`);
           return { ...l, quantite: max };
         }
         return { ...l, quantite: qte };
@@ -109,10 +113,10 @@ function Caisse({ utilisateur }) {
   async function encaisser(e) {
     e.preventDefault();
     if (panier.length === 0) {
-      return afficher('erreur', '❌ Le panier est vide');
+      return afficher('erreur', 'Le panier est vide');
     }
     if (moyenPaiement === 'especes' && (parseFloat(montantVerse) || 0) < total) {
-      return afficher('erreur', '❌ Montant versé insuffisant');
+      return afficher('erreur', 'Montant versé insuffisant');
     }
 
     setEnvoi(true);
@@ -129,9 +133,9 @@ function Caisse({ utilisateur }) {
       // On recharge le stock : les quantités ont diminué côté serveur
       const liste = await getProduits();
       setProduits(liste);
-      afficher('succes', `✅ Ticket ${vente.numero} encaissé — ${FCFA(vente.total)} FCFA`);
+      afficher('succes', `Ticket ${vente.numero} encaissé — ${FCFA(vente.total)} FCFA`);
     } catch (err) {
-      afficher('erreur', `❌ ${err.message}`);
+      afficher('erreur', `${err.message}`);
     } finally {
       setEnvoi(false);
     }
@@ -141,17 +145,18 @@ function Caisse({ utilisateur }) {
     <div>
       {message && (
         <div className={`message ${message.type === 'erreur' ? 'message-erreur' : 'message-succes'}`}>
-          {message.texte}
+          <Icone nom={message.type === 'erreur' ? 'alerte' : 'check'} /> {message.texte}
         </div>
       )}
 
       <div className="caisse-grille">
         {/* ---------- Colonne gauche : catalogue ---------- */}
         <section className="bloc">
-          <h2>🛒 Catalogue</h2>
+          <h2><Icone nom="panier" /> Catalogue</h2>
           <div className="barre-recherche">
+            <Icone nom="recherche" className="icone-recherche" />
             <input
-              placeholder="🔍 Nom ou code-barres…"
+              placeholder="Nom ou code-barres…"
               value={recherche}
               onChange={(e) => setRecherche(e.target.value)}
             />
@@ -159,6 +164,7 @@ function Caisse({ utilisateur }) {
           </div>
 
           <div className="grille-produits">
+            {chargementCatalogue && <SqueletteCatalogue nombre={6} />}
             {produitsVisibles.map((p) => (
               <button
                 key={p.id}
@@ -170,18 +176,24 @@ function Caisse({ utilisateur }) {
               >
                 <span className="carte-produit-nom">{p.nom}</span>
                 <span className="carte-produit-prix">{FCFA(p.prix_vente)} FCFA</span>
-                <span className={`carte-produit-stock ${p.quantite <= p.seuil_alerte ? 'stock-bas' : ''}`}>
+                <span className={`carte-produit-stock ${
+                  p.quantite === 0 ? 'rupture'
+                    : p.quantite <= p.seuil_alerte ? 'stock-bas'
+                      : ''
+                }`}>
                   {p.quantite === 0 ? 'Rupture' : `${p.quantite} en stock`}
                 </span>
               </button>
             ))}
-            {produitsVisibles.length === 0 && <p className="vide">Aucun article trouvé.</p>}
+            {!chargementCatalogue && produitsVisibles.length === 0 && (
+              <p className="vide">Aucun article trouvé.</p>
+            )}
           </div>
         </section>
 
         {/* ---------- Colonne droite : panier ---------- */}
         <section className="bloc panier">
-          <h2>🧾 Panier {panier.length > 0 && <span className="compteur">{panier.length} ligne(s)</span>}</h2>
+          <h2><Icone nom="ticket" /> Panier {panier.length > 0 && <span className="compteur">{panier.length} ligne(s)</span>}</h2>
 
           {panier.length === 0 ? (
             <p className="vide">Cliquez sur un article pour l'ajouter.</p>
@@ -213,8 +225,8 @@ function Caisse({ utilisateur }) {
                     <td>{FCFA(l.produit.prix_vente)}</td>
                     <td>{FCFA(l.produit.prix_vente * l.quantite)}</td>
                     <td>
-                      <button type="button" className="btn-supprimer" onClick={() => retirer(l.produit.id)}>
-                        ✕
+                      <button type="button" className="btn-supprimer" onClick={() => retirer(l.produit.id)} aria-label={`Retirer ${l.produit.nom} du panier`}>
+                        <Icone nom="croix" />
                       </button>
                     </td>
                   </tr>
@@ -276,7 +288,7 @@ function Caisse({ utilisateur }) {
 
             <div className="actions-formulaire">
               <button type="submit" className="btn-principal" disabled={envoi || panier.length === 0}>
-                {envoi ? 'Encaissement…' : `✅ Encaisser ${FCFA(total)} FCFA`}
+                {envoi ? 'Encaissement…' : <><Icone nom="check" /> Encaisser {FCFA(total)} FCFA</>}
               </button>
               <button type="button" className="btn-secondaire" onClick={viderPanier} disabled={panier.length === 0}>
                 Vider
@@ -294,13 +306,13 @@ function Caisse({ utilisateur }) {
         <div className="modale-fond" onClick={() => setTicket(null)}>
           <div className="modale modale-ticket" onClick={(e) => e.stopPropagation()}>
             <div className="modale-entete">
-              <h2>🧾 Ticket {ticket.numero}</h2>
-              <button className="modale-fermer" onClick={() => setTicket(null)}>✕</button>
+              <h2><Icone nom="ticket" /> Ticket {ticket.numero}</h2>
+              <button className="modale-fermer" onClick={() => setTicket(null)} aria-label="Fermer le ticket"><Icone nom="croix" /></button>
             </div>
 
             <div className="ticket">
               <p className="ticket-entete">
-                <strong>🛒 Gestion de Stock & Supermarché</strong><br />
+                <strong><Icone nom="panier" /> Gestion de Stock & Supermarché</strong><br />
                 Ticket <strong>{ticket.numero}</strong> du{' '}
                 {String(ticket.date_vente).replace(' ', ' à ')}<br />
                 Caissier : {ticket.utilisateur_nom}
@@ -346,7 +358,7 @@ function Caisse({ utilisateur }) {
             </div>
 
             <div className="modale-actions">
-              <button className="btn-principal" onClick={() => window.print()}>🖨️ Imprimer</button>
+              <button className="btn-principal" onClick={() => window.print()}><Icone nom="imprimer" /> Imprimer</button>
               <button className="btn-secondaire" onClick={() => setTicket(null)}>Fermer</button>
             </div>
           </div>
@@ -374,7 +386,7 @@ function HistoriqueTickets({ cleTicket }) {
 
   return (
     <div className="historique-tickets">
-      <h3>🕘 Derniers tickets</h3>
+      <h3><Icone nom="horloge" /> Derniers tickets</h3>
       <table className="tableau">
         <thead>
           <tr>

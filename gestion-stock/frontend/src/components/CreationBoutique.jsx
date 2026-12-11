@@ -11,6 +11,7 @@
 
 import { useState, useEffect, useRef } from 'react';
 import { getBoutiques, creerBoutique } from '../api';
+import { Icone } from './Icones';
 
 const BOUTIQUE_VIDE = {
   nom: '',
@@ -48,7 +49,7 @@ function CreationBoutique({ pleinEcran = false, onCree, onDeconnexion = null }) 
     setSucces(null);
     try {
       const creee = await creerBoutique(form);
-      setSucces(`✅ Boutique « ${creee.nom} » créée (code ticket : ${creee.code})`);
+      setSucces(`Boutique « ${creee.nom} » créée (code ticket : ${creee.code})`);
       setBoutiques((liste) => [...liste, creee]);
       setForm(BOUTIQUE_VIDE);
       setBulle(false);
@@ -144,15 +145,15 @@ function CreationBoutique({ pleinEcran = false, onCree, onDeconnexion = null }) 
         </small>
       </div>
       <button type="submit" className="btn-principal btn-connexion" disabled={enCours}>
-        {enCours ? 'Création…' : '🏪 Créer ma boutique'}
+        {enCours ? 'Création…' : <><Icone nom="boutiques" /> Créer ma boutique</>}
       </button>
     </form>
   );
 
   const messages = (
     <>
-      {erreur && <div className="message message-erreur">❌ {erreur}</div>}
-      {succes && <div className="message message-succes">{succes}</div>}
+      {erreur && <div className="message message-erreur"><Icone nom="alerte" /> {erreur}</div>}
+      {succes && <div className="message message-succes"><Icone nom="check" /> {succes}</div>}
     </>
   );
 
@@ -161,9 +162,9 @@ function CreationBoutique({ pleinEcran = false, onCree, onDeconnexion = null }) 
     <div className="modale-fond" onClick={() => setBulle(false)}>
       <div className="modale bulle-numero" onClick={(e) => e.stopPropagation()}>
         <div className="modale-entete">
-          <h2>🎲 Numéro de ticket non renseigné</h2>
-          <button className="modale-fermer" onClick={() => setBulle(false)} type="button">
-            ✕
+          <h2><Icone nom="alerte" /> Numéro de ticket non renseigné</h2>
+          <button className="modale-fermer" onClick={() => setBulle(false)} type="button" aria-label="Fermer la fenêtre">
+            <Icone nom="croix" />
           </button>
         </div>
         <p className="texte-bulle">
@@ -175,10 +176,10 @@ function CreationBoutique({ pleinEcran = false, onCree, onDeconnexion = null }) 
         </p>
         <div className="modale-actions">
           <button type="button" className="btn-principal" onClick={enregistrer} disabled={enCours}>
-            {enCours ? 'Enregistrement…' : '✅ Enregistrer'}
+            {enCours ? 'Enregistrement…' : <><Icone nom="check" /> Enregistrer</>}
           </button>
           <button type="button" className="btn-secondaire" onClick={saisirLeNumero}>
-            ⌨️ Entrer le numéro
+            <Icone nom="clavier" /> Entrer le numéro
           </button>
         </div>
       </div>
@@ -190,7 +191,7 @@ function CreationBoutique({ pleinEcran = false, onCree, onDeconnexion = null }) 
     return (
       <div className="page-connexion">
         <div className="boite-connexion">
-          <h1>🏪 Créez votre boutique</h1>
+          <h1><Icone nom="boutiques" /> Créez votre boutique</h1>
           <p className="sous-titre">
             Votre compte est créé. Il n’est rattaché à aucune boutique : créez la vôtre pour
             commencer à gérer vos produits, votre stock et vos ventes.
@@ -204,7 +205,7 @@ function CreationBoutique({ pleinEcran = false, onCree, onDeconnexion = null }) 
           {onDeconnexion && (
             <div className="bascule-mode">
               <button type="button" className="btn-secondaire" onClick={onDeconnexion}>
-                🚪 Se déconnecter
+                <Icone nom="deconnexion" /> Se déconnecter
               </button>
             </div>
           )}
@@ -220,12 +221,12 @@ function CreationBoutique({ pleinEcran = false, onCree, onDeconnexion = null }) 
       {messages}
 
       <section className="bloc">
-        <h2>➕ Créer une boutique</h2>
+        <h2><Icone nom="plus" /> Créer une boutique</h2>
         {formulaire}
       </section>
 
       <section className="bloc">
-        <h2>🏪 Mes boutiques ({boutiques.length})</h2>
+        <h2><Icone nom="boutiques" /> Mes boutiques ({boutiques.length})</h2>
         {boutiques.length === 0 ? (
           <p className="vide">Aucune boutique pour l’instant.</p>
         ) : (
@@ -252,7 +253,9 @@ function CreationBoutique({ pleinEcran = false, onCree, onDeconnexion = null }) 
                   </td>
                   <td>
                     <span className={Number(b.actif) === 1 ? 'badge-actif' : 'badge-inactif'}>
-                      {Number(b.actif) === 1 ? '🟢 Active' : '🔴 Archivée'}
+                      {Number(b.actif) === 1
+                        ? <><Icone nom="point" className="icone-actif" /> Active</>
+                        : <><Icone nom="point" className="icone-inactif" /> Archivée</>}
                     </span>
                   </td>
                 </tr>
@@ -261,7 +264,7 @@ function CreationBoutique({ pleinEcran = false, onCree, onDeconnexion = null }) 
           </table>
         )}
         <p className="note-securite">
-          🔒 Vous ne voyez que les boutiques rattachées à votre compte. Chaque compte est lié à
+          <Icone nom="cadenas" /> Vous ne voyez que les boutiques rattachées à votre compte. Chaque compte est lié à
           sa boutique (un administrateur peut en gérer plusieurs).
         </p>
       </section>

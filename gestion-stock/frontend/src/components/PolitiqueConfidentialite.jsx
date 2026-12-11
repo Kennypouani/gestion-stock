@@ -5,11 +5,13 @@
 // Aucun texte ne doit promettre plus que ce que le code fait.
 // ============================================================
 
+import { Icone } from './Icones';
+
 function PolitiqueConfidentialite({ onRetour, onOuvrirConditions }) {
   return (
     <div className="page-document">
       <div className="boite-document">
-        <h1>🔒 Politique de confidentialité</h1>
+        <h1><Icone nom="cadenas" /> Politique de confidentialité</h1>
         <p className="date-document">Dernière mise à jour : 18 novembre 2026</p>
 
         <p>
@@ -146,11 +148,11 @@ function PolitiqueConfidentialite({ onRetour, onOuvrirConditions }) {
 
         <div className="actions-document">
           <button type="button" className="btn-principal" onClick={onRetour}>
-            ⬅️ Revenir à l'application
+            <Icone nom="retour" /> Revenir à l'application
           </button>
           <div className="liens-document liens-document-gauche">
             <button type="button" className="lien-politique" onClick={onOuvrirConditions}>
-              📄 Voir les conditions générales d'utilisation
+              <Icone nom="document" /> Voir les conditions générales d'utilisation
             </button>
           </div>
         </div>

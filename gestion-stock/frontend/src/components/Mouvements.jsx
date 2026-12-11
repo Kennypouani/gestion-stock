@@ -5,11 +5,14 @@
 
 import { useState, useEffect } from 'react';
 import { getProduits, getMouvements, creerMouvement } from '../api';
+import { SqueletteTableau } from './Squelettes';
+import { Icone } from './Icones';
 
 function Mouvements({ peutGerer = false }) {
   const [produits, setProduits] = useState([]);
   const [historique, setHistorique] = useState([]);
   const [message, setMessage] = useState(null);
+  const [chargement, setChargement] = useState(true);
 
   // Formulaire de mouvement
   const [produitId, setProduitId] = useState('');
@@ -30,7 +33,9 @@ function Mouvements({ peutGerer = false }) {
       setProduits(listeProduits);
       setHistorique(listeMouvements);
     } catch (e) {
-      setMessage({ type: 'erreur', texte: `❌ ${e.message}` });
+      setMessage({ type: 'erreur', texte: `${e.message}` });
+    } finally {
+      setChargement(false);
     }
   }
 
@@ -45,7 +50,7 @@ function Mouvements({ peutGerer = false }) {
       });
       setMessage({
         type: 'succes',
-        texte: `✅ ${type === 'entree' ? 'Entrée' : 'Sortie'} enregistrée — nouveau stock : ${produit.quantite}`,
+        texte: `${type === 'entree' ? 'Entrée' : 'Sortie'} enregistrée — nouveau stock : ${produit.quantite}`,
       });
       // Réinitialise le formulaire (sauf le type choisi)
       setQuantite(1);
@@ -53,7 +58,7 @@ function Mouvements({ peutGerer = false }) {
       charger(); // Recharge l'historique et le stock
       setTimeout(() => setMessage(null), 4000);
     } catch (err) {
-      setMessage({ type: 'erreur', texte: `❌ ${err.message}` });
+      setMessage({ type: 'erreur', texte: `${err.message}` });
       setTimeout(() => setMessage(null), 4000);
     }
   }
@@ -68,7 +73,7 @@ function Mouvements({ peutGerer = false }) {
 
       {/* --- Formulaire d'enregistrement d'un mouvement --- */}
       <section className="bloc">
-        <h2>📝 Enregistrer un mouvement</h2>
+        <h2><Icone nom="crayon" /> Enregistrer un mouvement</h2>
         <form className="formulaire" onSubmit={soumettre}>
           <div className="champ">
             <label>Produit *</label>
@@ -85,8 +90,8 @@ function Mouvements({ peutGerer = false }) {
           <div className="champ">
             <label>Type de mouvement *</label>
             <select value={type} onChange={(e) => setType(e.target.value)}>
-              <option value="entree">⬇️ Entrée (réapprovisionnement)</option>
-              <option value="sortie">⬆️ Sortie (vente)</option>
+              <option value="entree">Entrée (réapprovisionnement)</option>
+              <option value="sortie">Sortie (vente)</option>
             </select>
           </div>
 
@@ -109,7 +114,7 @@ function Mouvements({ peutGerer = false }) {
 
           <div className="actions-formulaire">
             <button type="submit" className="btn-principal">
-              ✅ Enregistrer
+              <Icone nom="check" /> Enregistrer
             </button>
           </div>
         </form>
@@ -117,8 +122,10 @@ function Mouvements({ peutGerer = false }) {
 
       {/* --- Historique des mouvements --- */}
       <section className="bloc">
-        <h2>🕘 Historique récent</h2>
-        {historique.length === 0 ? (
+        <h2><Icone nom="horloge" /> Historique récent</h2>
+        {chargement ? (
+          <SqueletteTableau lignes={5} colonnes={peutGerer ? 7 : 6} />
+        ) : historique.length === 0 ? (
           <p className="vide">Aucun mouvement enregistré.</p>
         ) : (
           <table className="tableau">
@@ -144,7 +151,9 @@ function Mouvements({ peutGerer = false }) {
                     <td>{m.nom_produit}</td>
                     <td>
                       <span className={m.type === 'entree' ? 'badge-entree' : 'badge-sortie'}>
-                        {m.type === 'entree' ? '⬇️ Entrée' : '⬆️ Sortie'}
+                        {m.type === 'entree'
+                          ? <><Icone nom="fleche-bas" /> Entrée</>
+                          : <><Icone nom="fleche-haut" /> Sortie</>}
                       </span>
                     </td>
                     <td>{m.quantite}</td>

@@ -9,12 +9,14 @@
 
 import { useState, useEffect } from 'react';
 import { getStatsVentes } from '../api';
+import { SqueletteVentes } from './Squelettes';
+import { Icone } from './Icones';
 
 const PERIODES = [
-  { cle: 'jour', icone: '📅', libelle: "Aujourd'hui" },
-  { cle: 'semaine', icone: '🗓️', libelle: 'Cette semaine' },
-  { cle: 'mois', icone: '📆', libelle: 'Ce mois' },
-  { cle: 'annee', icone: '📈', libelle: 'Cette année' },
+  { cle: 'jour', icone: 'calendrier', libelle: "Aujourd'hui" },
+  { cle: 'semaine', icone: 'calendrier', libelle: 'Cette semaine' },
+  { cle: 'mois', icone: 'calendrier', libelle: 'Ce mois' },
+  { cle: 'annee', icone: 'tendance', libelle: 'Cette année' },
 ];
 
 const GRANULARITES = [
@@ -155,16 +157,16 @@ function VentesEtEvolution() {
     };
   }, []);
 
-  if (erreur) return <div className="message-erreur">❌ Ventes : {erreur}</div>;
-  if (!donnees) return <div className="message-chargement">Chargement des ventes…</div>;
+  if (erreur) return <div className="message-erreur"><Icone nom="alerte" /> Ventes : {erreur}</div>;
+  if (!donnees) return <SqueletteVentes />;
 
   const { periodes, evolution, par_boutique: parBoutique, portee } = donnees;
   const serie = evolution[granularite];
   const granulariteActive = GRANULARITES.find((g) => g.cle === granularite);
   const libellePortee = portee.toutes
-    ? '🏬 Ensemble du réseau'
+    ? 'Ensemble du réseau'
     : portee.boutique
-      ? `🏬 ${portee.boutique.nom}`
+      ? portee.boutique.nom
       : null;
 
   return (
@@ -172,15 +174,19 @@ function VentesEtEvolution() {
       {/* --- Totaux du jour, de la semaine, du mois et de l'année --- */}
       <section className="bloc">
         <div className="entete-section">
-          <h2>💰 Ventes par période</h2>
-          {libellePortee && <span className="etiquette-portee">{libellePortee}</span>}
+          <h2><Icone nom="argent" /> Ventes par période</h2>
+          {libellePortee && (
+            <span className="etiquette-portee">
+              <Icone nom="boutiques" /> {libellePortee}
+            </span>
+          )}
         </div>
 
         <div className="cartes cartes-periodes">
           {PERIODES.map((p) => (
             <div className="carte carte-ventes" key={p.cle}>
               <span className="carte-label">
-                {p.icone} {p.libelle}
+                <Icone nom={p.icone} /> {p.libelle}
               </span>
               <span className="carte-valeur carte-valeur-ventes">{fcfa(periodes[p.cle].total)}</span>
               <span className="carte-label">
@@ -231,7 +237,7 @@ function VentesEtEvolution() {
       {/* --- Courbe d'évolution de la productivité --- */}
       <section className="bloc">
         <div className="entete-section">
-          <h2>📈 Évolution des ventes</h2>
+          <h2><Icone nom="tendance" /> Évolution des ventes</h2>
           <div className="filtres">
             {GRANULARITES.map((g) => (
               <button

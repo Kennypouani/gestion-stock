@@ -8,6 +8,7 @@
 
 import { useState, useEffect } from 'react';
 import { connexion, inscription, getConfigPublique } from '../api';
+import { Icone } from './Icones';
 
 const INSCRIPTION_VIDE = {
   nom: '',
@@ -17,7 +18,7 @@ const INSCRIPTION_VIDE = {
 };
 
 // Profil imposé par le formulaire d'inscription (et par le serveur)
-const PROFIL_INSCRIPTION = '👔 Administrateur — tout le réseau';
+const PROFIL_INSCRIPTION = 'Administrateur — tout le réseau';
 
 function Connexion({ onConnecte, messageInitial = null, onOuvrirPolitique, onOuvrirConditions }) {
   // 'connexion' ou 'inscription'
@@ -111,7 +112,7 @@ function Connexion({ onConnecte, messageInitial = null, onOuvrirPolitique, onOuv
   return (
     <div className="page-connexion">
       <div className="boite-connexion">
-        <h1>🛒 Gestion de Stock</h1>
+        <h1><Icone nom="panier" /> Gestion de Stock</h1>
         <p className="sous-titre">
           {enInscription
             ? 'Créez votre compte administrateur'
@@ -119,8 +120,8 @@ function Connexion({ onConnecte, messageInitial = null, onOuvrirPolitique, onOuv
         </p>
 
         {/* --- Message d'erreur (mauvais mot de passe, etc.) --- */}
-        {erreur && <div className="message message-erreur">❌ {erreur}</div>}
-        {succes && <div className="message message-succes">✅ {succes}</div>}
+        {erreur && <div className="message message-erreur"><Icone nom="alerte" /> {erreur}</div>}
+        {succes && <div className="message message-succes"><Icone nom="check" /> {succes}</div>}
 
         {/* ================= FORMULAIRE DE CONNEXION ================= */}
         {!enInscription && (
@@ -148,7 +149,7 @@ function Connexion({ onConnecte, messageInitial = null, onOuvrirPolitique, onOuv
                 />
               </div>
               <button type="submit" className="btn-principal btn-connexion" disabled={enCours}>
-                {enCours ? 'Connexion en cours…' : '🔑 Se connecter'}
+                {enCours ? 'Connexion en cours…' : <><Icone nom="cle" /> Se connecter</>}
               </button>
             </form>
 
@@ -163,7 +164,7 @@ function Connexion({ onConnecte, messageInitial = null, onOuvrirPolitique, onOuv
                   changerMode('inscription');
                 }}
               >
-                📝 Créer un compte administrateur
+                <Icone nom="crayon" /> Créer un compte administrateur
               </a>
             </div>
 
@@ -174,13 +175,13 @@ function Connexion({ onConnecte, messageInitial = null, onOuvrirPolitique, onOuv
               <div className="comptes-test">
                 <p className="titre-test">Comptes de démonstration :</p>
                 <button type="button" onClick={() => remplirCompte('admin@magasin.fr')}>
-                  👔 Administrateur — admin@magasin.fr
+                  <Icone nom="admin" /> Administrateur — admin@magasin.fr
                 </button>
                 <button type="button" onClick={() => remplirCompte('gerant@magasin.fr')}>
-                  🧑‍🏫 Gérant — gerant@magasin.fr
+                  <Icone nom="gerant" /> Gérant — gerant@magasin.fr
                 </button>
                 <button type="button" onClick={() => remplirCompte('awa@magasin.fr')}>
-                  🧑‍💼 Employé — awa@magasin.fr
+                  <Icone nom="employe" /> Employé — awa@magasin.fr
                 </button>
                 <p className="astuce">Astuce : cliquez sur un compte, puis « Se connecter ».</p>
               </div>
@@ -226,7 +227,7 @@ function Connexion({ onConnecte, messageInitial = null, onOuvrirPolitique, onOuv
                   aria-describedby="aide-profil"
                 />
                 <small id="aide-profil">
-                  🔒 Profil verrouillé : ce formulaire crée uniquement des comptes administrateur.
+                  <Icone nom="cadenas" /> Profil verrouillé : ce formulaire crée uniquement des comptes administrateur.
                 </small>
               </div>
               <div className="champ">
@@ -254,7 +255,7 @@ function Connexion({ onConnecte, messageInitial = null, onOuvrirPolitique, onOuv
                 />
               </div>
               <button type="submit" className="btn-principal btn-connexion" disabled={enCours}>
-                {enCours ? 'Création du compte…' : '📝 Créer mon compte'}
+                {enCours ? 'Création du compte…' : <><Icone nom="crayon" /> Créer mon compte</>}
               </button>
               <p className="note-inscription">
                 Votre compte sera créé en <strong>profil administrateur</strong>, sans aucune
@@ -284,11 +285,11 @@ function Connexion({ onConnecte, messageInitial = null, onOuvrirPolitique, onOuv
         <div className="pied-connexion">
           <div className="liens-document">
             <button type="button" className="lien-politique" onClick={onOuvrirPolitique}>
-              🔒 Politique de confidentialité
+              <Icone nom="cadenas" /> Politique de confidentialité
             </button>
             <span className="separateur">·</span>
             <button type="button" className="lien-politique" onClick={onOuvrirConditions}>
-              📄 Conditions générales
+              <Icone nom="document" /> Conditions générales
             </button>
           </div>
         </div>

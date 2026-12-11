@@ -76,6 +76,9 @@ body {
 .carte-alerte .carte-valeur { color: var(--orange); }
 .carte-danger { border-color: var(--rouge); background: #fef2f2; }
 .carte-danger .carte-valeur { color: var(--rouge); }
+/* Tout va bien : le chiffre passe au vert */
+.carte-ok { border-color: #86efac; }
+.carte-ok .carte-valeur { color: var(--vert); }
 
 /* --- Blocs de contenu --- */
 .bloc {
@@ -99,7 +102,13 @@ body {
 .ligne-alerte { background: #fffbeb !important; }
 .ligne-rupture { background: #fef2f2 !important; }
 .stock-alerte { color: var(--orange); font-weight: 700; }
+.stock-rupture { color: var(--rouge); font-weight: 700; }
+/* La valeur du stock est un bouton (historique) : elle prend la même couleur */
+.stock-alerte .valeur-lien, .stock-rupture .valeur-lien { color: inherit; }
 .marge { color: var(--vert); font-size: 0.8rem; }
+.marge-negative { color: var(--rouge); font-weight: 700; }
+.texte-danger { color: var(--rouge); font-weight: 700; }
+.texte-alerte { color: var(--orange); font-weight: 700; }
 
 /* --- Badges (petits labels) --- */
 .badge-rupture, .badge-alerte {
@@ -139,6 +148,9 @@ body {
   border-color: transparent;
 }
 .actions-formulaire { grid-column: 1 / -1; display: flex; gap: 10px; }
+/* Ligne de total dans un formulaire en grille : toute la largeur,
+   sinon le libellé se coupe sur deux lignes dans une seule colonne */
+.formulaire > .ligne-total { grid-column: 1 / -1; }
 
 /* --- Boutons --- */
 .btn-principal {
@@ -389,6 +401,8 @@ body {
   flex-wrap: wrap;
 }
 .bloc-utilisateur { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+/* Clé + déconnexion : restent groupées quand l'en-tête se replie */
+.actions-utilisateur { display: flex; align-items: center; gap: 10px; }
 .info-utilisateur {
   display: flex;
   align-items: center;
@@ -525,6 +539,9 @@ body {
 .modale-fermer:hover { background: #fee2e2; border-color: var(--rouge); }
 
 .date-historique { font-size: 0.82rem; color: var(--gris); white-space: nowrap; }
+/* Dans une fenêtre, la ligne de détail (statut, date, auteur) passe à la
+   ligne : sur téléphone, « nowrap » la coupait hors du cadre */
+.modale p.date-historique { white-space: normal; }
 .badge-role-sombre, .badge-role-clair {
   font-size: 0.65rem;
   font-weight: 700;
@@ -562,6 +579,8 @@ body {
 .carte-produit-prix { color: var(--bleu-fonce); font-weight: 700; }
 .carte-produit-stock { font-size: .78rem; color: var(--gris); }
 .carte-produit-stock.stock-bas { color: var(--orange); font-weight: 700; }
+.carte-produit-stock.rupture { color: var(--rouge); font-weight: 700; }
+.carte-produit.epuise { border-color: #fca5a5; }
 
 .panier { position: sticky; top: 12px; }
 .tableau-panier td, .tableau-panier th { padding: 6px 8px; }
@@ -688,6 +707,62 @@ body {
 }
 
 /* ============================================================
+   CHARGEMENT — SQUELETTES
+   Des blocs gris qui respirent remplacent le contenu pendant
+   l'attente de l'API. L'animation s'arrête si la personne a
+   demandé « moins d'animations » dans son système.
+   ============================================================ */
+@keyframes squelette-respire {
+  0%, 100% { opacity: 0.55; }
+  50% { opacity: 1; }
+}
+
+.squelette-bloc {
+  background: var(--bordure);
+  border-radius: 6px;
+  animation: squelette-respire 1.4s ease-in-out infinite;
+}
+.squelette-texte { height: 14px; }
+.squelette-titre { height: 22px; width: 40%; margin-bottom: 16px; }
+.squelette-carte { height: 92px; }
+.squelette-carte-produit { height: 92px; }
+.squelette-graphique { height: 250px; }
+
+.squelette-cartes {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 16px;
+  margin-bottom: 24px;
+}
+.squelette-tableau { display: flex; flex-direction: column; gap: 14px; }
+.squelette-ligne { display: grid; gap: 12px; }
+.squelette-ligne .squelette-texte { height: 16px; }
+
+.squelette-page { max-width: 1100px; margin: 0 auto; padding: 0 16px 40px; }
+.squelette-entete {
+  height: 120px;
+  border-radius: 0 0 12px 12px;
+  margin-bottom: 24px;
+}
+
+/* Texte réservé aux lecteurs d'écran */
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .squelette-bloc { animation: none; opacity: 0.7; }
+}
+
+/* ============================================================
    PETITS ÉCRANS (téléphones)
    Les tableaux ont beaucoup de colonnes : ils défilent dans leur
    propre cadre au lieu d'élargir toute la page.
@@ -717,3 +792,19 @@ body {
   .actions-formulaire { flex-wrap: wrap; }
   .panneau-reset input { min-width: 0; flex: 1 1 160px; }
 }
+
+/* ============================================================
+   ICÔNES SVG (remplacent les emojis)
+   Elles prennent la taille et la couleur du texte autour.
+   ============================================================ */
+.icone {
+  width: 1.1em;
+  height: 1.1em;
+  display: inline-block;
+  vertical-align: -0.16em;
+  flex-shrink: 0;
+}
+.icone-actif { color: #15803d; }
+/* Loupe des barres de recherche : discrète, alignée sur le champ */
+.icone-recherche { color: var(--gris); }
+.icone-inactif { color: #b91c1c; }

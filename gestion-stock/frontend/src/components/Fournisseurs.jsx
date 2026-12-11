@@ -18,6 +18,7 @@ import {
   supprimerCommande,
   getProduits,
 } from '../api';
+import { Icone } from './Icones';
 
 const FORMULAIRE_VIDE = {
   nom: '',
@@ -30,10 +31,10 @@ const FORMULAIRE_VIDE = {
 const LIGNE_VIDE = { produit_id: '', quantite: 1, prix_unitaire: '' };
 
 const LIBELLES_STATUT = {
-  en_attente: '⏳ En attente',
-  envoyee: '📤 Envoyée',
-  recue: '✅ Reçue',
-  annulee: '🚫 Annulée',
+  en_attente: 'En attente',
+  envoyee: 'Envoyée',
+  recue: 'Reçue',
+  annulee: 'Annulée',
 };
 
 const FCFA = (m) => Number(m || 0).toLocaleString('fr-FR');
@@ -83,16 +84,16 @@ function Fournisseurs({ estAdmin = false }) {
     try {
       if (editionF) {
         await modifierFournisseur(editionF, formF);
-        afficher('succes', `✅ « ${formF.nom} » modifié`);
+        afficher('succes', `« ${formF.nom} » modifié`);
       } else {
         await creerFournisseur(formF);
-        afficher('succes', `✅ Fournisseur « ${formF.nom} » créé`);
+        afficher('succes', `Fournisseur « ${formF.nom} » créé`);
       }
       setFormF(FORMULAIRE_VIDE);
       setEditionF(null);
       charger();
     } catch (err) {
-      afficher('erreur', `❌ ${err.message}`);
+      afficher('erreur', `${err.message}`);
     }
   }
 
@@ -112,10 +113,10 @@ function Fournisseurs({ estAdmin = false }) {
   async function reactiverFournisseur(f) {
     try {
       await modifierFournisseur(f.id, { actif: 1 });
-      afficher('succes', `🟢 « ${f.nom} » est de nouveau actif`);
+      afficher('succes', `« ${f.nom} » est de nouveau actif`);
       charger();
     } catch (err) {
-      afficher('erreur', `❌ ${err.message}`);
+      afficher('erreur', `${err.message}`);
     }
   }
 
@@ -123,10 +124,10 @@ function Fournisseurs({ estAdmin = false }) {
     if (!window.confirm(`Supprimer ou archiver « ${f.nom} » ?`)) return;
     try {
       const reponse = await supprimerFournisseur(f.id);
-      afficher('succes', `🗑️ ${reponse.message}`);
+      afficher('succes', `${reponse.message}`);
       charger();
     } catch (err) {
-      afficher('erreur', `❌ ${err.message}`);
+      afficher('erreur', `${err.message}`);
     }
   }
 
@@ -152,9 +153,9 @@ function Fournisseurs({ estAdmin = false }) {
 
   async function soumettreCommande(e) {
     e.preventDefault();
-    if (!fournisseurId) return afficher('erreur', '❌ Choisissez un fournisseur');
+    if (!fournisseurId) return afficher('erreur', 'Choisissez un fournisseur');
     const valides = lignes.filter((l) => l.produit_id && parseInt(l.quantite, 10) > 0);
-    if (valides.length === 0) return afficher('erreur', '❌ Ajoutez au moins une ligne à la commande');
+    if (valides.length === 0) return afficher('erreur', 'Ajoutez au moins une ligne à la commande');
 
     try {
       const commande = await creerCommande({
@@ -166,12 +167,12 @@ function Fournisseurs({ estAdmin = false }) {
           prix_unitaire: parseFloat(l.prix_unitaire) || 0,
         })),
       });
-      afficher('succes', `✅ Commande ${commande.numero} créée — ${FCFA(commande.montant_total)} FCFA`);
+      afficher('succes', `Commande ${commande.numero} créée — ${FCFA(commande.montant_total)} FCFA`);
       setNotes('');
       setLignes([{ ...LIGNE_VIDE }]);
       charger();
     } catch (err) {
-      afficher('erreur', `❌ ${err.message}`);
+      afficher('erreur', `${err.message}`);
     }
   }
 
@@ -188,12 +189,12 @@ function Fournisseurs({ estAdmin = false }) {
       afficher(
         'succes',
         statut === 'recue'
-          ? `✅ Commande ${commande.numero} reçue — stock et journal mis à jour`
-          : `✅ Commande ${commande.numero} → ${LIBELLES_STATUT[statut]}`
+          ? `Commande ${commande.numero} reçue — stock et journal mis à jour`
+          : `Commande ${commande.numero} → ${LIBELLES_STATUT[statut]}`
       );
       charger();
     } catch (err) {
-      afficher('erreur', `❌ ${err.message}`);
+      afficher('erreur', `${err.message}`);
     }
   }
 
@@ -201,10 +202,10 @@ function Fournisseurs({ estAdmin = false }) {
     if (!window.confirm(`Supprimer la commande ${commande.numero} ?`)) return;
     try {
       await supprimerCommande(commande.id);
-      afficher('succes', '🗑️ Commande supprimée');
+      afficher('succes', 'Commande supprimée');
       charger();
     } catch (err) {
-      afficher('erreur', `❌ ${err.message}`);
+      afficher('erreur', `${err.message}`);
     }
   }
 
@@ -212,7 +213,7 @@ function Fournisseurs({ estAdmin = false }) {
     try {
       setCommandeOuverte(await getCommande(commande.id));
     } catch (err) {
-      afficher('erreur', `❌ ${err.message}`);
+      afficher('erreur', `${err.message}`);
     }
   }
 
@@ -222,14 +223,14 @@ function Fournisseurs({ estAdmin = false }) {
     <div>
       {message && (
         <div className={`message ${message.type === 'erreur' ? 'message-erreur' : 'message-succes'}`}>
-          {message.texte}
+          <Icone nom={message.type === 'erreur' ? 'alerte' : 'check'} /> {message.texte}
         </div>
       )}
 
       {/* ---------------- Formulaire fournisseur (admin seul) ---------------- */}
       {estAdmin && (
       <section className="bloc">
-        <h2>{editionF ? '✏️ Modifier le fournisseur' : '➕ Nouveau fournisseur'}</h2>
+        <h2><Icone nom="crayon" /> {editionF ? 'Modifier le fournisseur' : 'Nouveau fournisseur'}</h2>
         <form className="formulaire" onSubmit={soumettreFournisseur}>
           <div className="champ">
             <label>Nom *</label>
@@ -275,7 +276,7 @@ function Fournisseurs({ estAdmin = false }) {
           </div>
           <div className="actions-formulaire">
             <button type="submit" className="btn-principal">
-              {editionF ? '💾 Enregistrer' : '➕ Ajouter'}
+              {editionF ? <><Icone nom="enregistrer" /> Enregistrer</> : <><Icone nom="plus" /> Ajouter</>}
             </button>
             {editionF && (
               <button
@@ -293,7 +294,7 @@ function Fournisseurs({ estAdmin = false }) {
 
       {/* ---------------- Liste des fournisseurs ---------------- */}
       <section className="bloc">
-        <h2>🏢 Fournisseurs ({fournisseurs.length})</h2>
+        <h2><Icone nom="batiment" /> Fournisseurs ({fournisseurs.length})</h2>
         {fournisseurs.length === 0 ? (
           <p className="vide">Aucun fournisseur enregistré pour l'instant.</p>
         ) : (
@@ -323,17 +324,18 @@ function Fournisseurs({ estAdmin = false }) {
                       Le gérant garde la consultation pour passer ses commandes. */}
                   {estAdmin && (
                   <td className="cellule-actions">
-                    <button className="btn-modifier" onClick={() => editerFournisseur(f)}>✏️</button>
+                    <button className="btn-modifier" onClick={() => editerFournisseur(f)} title={`Modifier ${f.nom}`} aria-label={`Modifier ${f.nom}`}><Icone nom="crayon" /></button>
                     {f.actif === 0 ? (
                       <button
                         className="btn-modifier"
-                        title="Réactiver ce fournisseur"
+                        title={`Réactiver ${f.nom}`}
+                        aria-label={`Réactiver ${f.nom}`}
                         onClick={() => reactiverFournisseur(f)}
                       >
-                        🟢
+                        <Icone nom="rafraichir" />
                       </button>
                     ) : (
-                      <button className="btn-supprimer" onClick={() => supprimerF(f)}>🗑️</button>
+                      <button className="btn-supprimer" onClick={() => supprimerF(f)} title={`Supprimer ou archiver ${f.nom}`} aria-label={`Supprimer ou archiver ${f.nom}`}><Icone nom="corbeille" /></button>
                     )}
                   </td>
                   )}
@@ -346,7 +348,7 @@ function Fournisseurs({ estAdmin = false }) {
 
       {/* ---------------- Nouveau bon de commande ---------------- */}
       <section className="bloc">
-        <h2>📦 Nouveau bon de commande</h2>
+        <h2><Icone nom="produits" /> Nouveau bon de commande</h2>
         <form className="formulaire" onSubmit={soumettreCommande}>
           <div className="champ">
             <label>Fournisseur *</label>
@@ -424,10 +426,12 @@ function Fournisseurs({ estAdmin = false }) {
                       <button
                         type="button"
                         className="btn-supprimer"
+                        title="Retirer cette ligne de la commande"
+                        aria-label="Retirer cette ligne de la commande"
                         onClick={() => setLignes((ancien) => ancien.filter((_, i) => i !== index))}
                         disabled={lignes.length === 1}
                       >
-                        ✕
+                        <Icone nom="croix" />
                       </button>
                     </td>
                   </tr>
@@ -440,7 +444,7 @@ function Fournisseurs({ estAdmin = false }) {
                 className="btn-secondaire"
                 onClick={() => setLignes((ancien) => [...ancien, { ...LIGNE_VIDE }])}
               >
-                ➕ Ajouter une ligne
+                <Icone nom="plus" /> Ajouter une ligne
               </button>
             </div>
           </div>
@@ -451,14 +455,14 @@ function Fournisseurs({ estAdmin = false }) {
           </div>
 
           <div className="actions-formulaire">
-            <button type="submit" className="btn-principal">📝 Créer le bon de commande</button>
+            <button type="submit" className="btn-principal"><Icone nom="document" /> Créer le bon de commande</button>
           </div>
         </form>
       </section>
 
       {/* ---------------- Liste des commandes ---------------- */}
       <section className="bloc">
-        <h2>🧾 Bons de commande ({commandes.length})</h2>
+        <h2><Icone nom="ticket" /> Bons de commande ({commandes.length})</h2>
         {commandes.length === 0 ? (
           <p className="vide">Aucune commande.</p>
         ) : (
@@ -490,19 +494,23 @@ function Fournisseurs({ estAdmin = false }) {
                   <td className="cellule-actions">
                     {c.statut === 'en_attente' && (
                       <button className="btn-modifier" title="Marquer envoyée"
-                              onClick={() => changerStatut(c, 'envoyee')}>📤</button>
+                              aria-label="Marquer la commande comme envoyée"
+                              onClick={() => changerStatut(c, 'envoyee')}><Icone nom="envoyer" /></button>
                     )}
                     {c.statut === 'envoyee' && (
                       <button className="btn-modifier" title="Réceptionner (met à jour le stock)"
-                              onClick={() => changerStatut(c, 'recue')}>📥</button>
+                              aria-label="Réceptionner la commande"
+                              onClick={() => changerStatut(c, 'recue')}><Icone nom="recevoir" /></button>
                     )}
                     {(c.statut === 'en_attente' || c.statut === 'envoyee') && (
                       <button className="btn-supprimer" title="Annuler"
-                              onClick={() => changerStatut(c, 'annulee')}>🚫</button>
+                              aria-label="Annuler la commande"
+                              onClick={() => changerStatut(c, 'annulee')}><Icone nom="interdit" /></button>
                     )}
                     {(c.statut === 'en_attente' || c.statut === 'annulee') && (
                       <button className="btn-supprimer" title="Supprimer"
-                              onClick={() => supprimerCommandeLigne(c)}>🗑️</button>
+                              aria-label="Supprimer la commande"
+                              onClick={() => supprimerCommandeLigne(c)}><Icone nom="corbeille" /></button>
                     )}
                   </td>
                 </tr>
@@ -517,8 +525,8 @@ function Fournisseurs({ estAdmin = false }) {
         <div className="modale-fond" onClick={() => setCommandeOuverte(null)}>
           <div className="modale" onClick={(e) => e.stopPropagation()}>
             <div className="modale-entete">
-              <h2>🧾 {commandeOuverte.numero} — {commandeOuverte.fournisseur_nom}</h2>
-              <button className="modale-fermer" onClick={() => setCommandeOuverte(null)}>✕</button>
+              <h2><Icone nom="ticket" /> {commandeOuverte.numero} — {commandeOuverte.fournisseur_nom}</h2>
+              <button className="modale-fermer" onClick={() => setCommandeOuverte(null)} aria-label="Fermer le détail de la commande"><Icone nom="croix" /></button>
             </div>
 
             <p className="date-historique">
@@ -527,7 +535,7 @@ function Fournisseurs({ estAdmin = false }) {
               {' · '}par {commandeOuverte.utilisateur_nom}
               {commandeOuverte.recu_par && ` · reçue par ${commandeOuverte.recu_par}`}
             </p>
-            {commandeOuverte.notes && <p>📝 {commandeOuverte.notes}</p>}
+            {commandeOuverte.notes && <p><Icone nom="crayon" /> {commandeOuverte.notes}</p>}
 
             <table className="tableau">
               <thead>

@@ -1,3 +1,7 @@
 # Archives produites par `npm run sauvegarde` : à copier hors de la machine,
 # jamais à versionner (elles contiennent la base et le .env).
 /sauvegardes-locales/
+
+# Captures d'écran de vérification : elles restent locales,
+# jamais versionnées (dossier créé au besoin).
+/docs/captures/

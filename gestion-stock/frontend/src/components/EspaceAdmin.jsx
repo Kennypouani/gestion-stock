@@ -17,6 +17,7 @@ import {
   restaurerSauvegarde,
   BASE_API,
 } from '../api';
+import { Icone } from './Icones';
 
 // Formulaire de création vide
 // boutique_id : OBLIGATOIRE pour le gérant et l'employé, ignoré pour l'admin
@@ -67,7 +68,7 @@ function EspaceAdmin({ utilisateurCourant }) {
     try {
       setListe(await getUtilisateurs());
     } catch (err) {
-      afficher('erreur', `❌ ${err.message}`);
+      afficher('erreur', `${err.message}`);
     }
   }
 
@@ -76,7 +77,7 @@ function EspaceAdmin({ utilisateurCourant }) {
     try {
       setBoutiques(await getBoutiques());
     } catch (err) {
-      afficher('erreur', `❌ ${err.message}`);
+      afficher('erreur', `${err.message}`);
     }
   }
 
@@ -84,7 +85,7 @@ function EspaceAdmin({ utilisateurCourant }) {
     try {
       setSauvegardes(await getSauvegardes());
     } catch (err) {
-      afficher('erreur', `❌ ${err.message}`);
+      afficher('erreur', `${err.message}`);
     }
   }
 
@@ -115,13 +116,13 @@ function EspaceAdmin({ utilisateurCourant }) {
       const r = await restaurerSauvegarde(contenu);
       afficher(
         'succes',
-        `♻️ Restauration terminée — ${r.produits} produit(s), ${r.ventes} vente(s), ` +
+        `Restauration terminée — ${r.produits} produit(s), ${r.ventes} vente(s), ` +
           `${r.mouvements} mouvement(s), ${r.commandes} commande(s), ` +
           `${r.fournisseurs} fournisseur(s), ${r.journal} entrée(s) de journal` +
           (r.ignores > 0 ? `, ${r.ignores} ligne(s) ignorée(s)` : '')
       );
     } catch (err) {
-      afficher('erreur', `❌ ${err.message}`);
+      afficher('erreur', `${err.message}`);
     } finally {
       setRestauration(false);
     }
@@ -131,10 +132,10 @@ function EspaceAdmin({ utilisateurCourant }) {
   async function creerCopie() {
     try {
       const copie = await creerSauvegarde();
-      afficher('succes', `💾 Sauvegarde ${copie.nom} créée (${copie.taille_lisible})`);
+      afficher('succes', `Sauvegarde ${copie.nom} créée (${copie.taille_lisible})`);
       chargerSauvegardes();
     } catch (err) {
-      afficher('erreur', `❌ ${err.message}`);
+      afficher('erreur', `${err.message}`);
     }
   }
 
@@ -169,7 +170,7 @@ function EspaceAdmin({ utilisateurCourant }) {
       );
       afficher(
         'succes',
-        `✅ Compte « ${formulaire.nom} » créé` +
+        `Compte « ${formulaire.nom} » créé` +
           (formulaire.role === 'admin'
             ? ' — administration du réseau'
             : boutiqueChoisie
@@ -184,7 +185,7 @@ function EspaceAdmin({ utilisateurCourant }) {
       });
       charger();
     } catch (err) {
-      afficher('erreur', `❌ ${err.message}`);
+      afficher('erreur', `${err.message}`);
     } finally {
       setEnCours(false);
     }
@@ -201,10 +202,10 @@ function EspaceAdmin({ utilisateurCourant }) {
     }
     try {
       await modifierUtilisateur(u.id, { role });
-      afficher('succes', `✅ Rôle modifié → ${LIBELLE_ROLE[role]}`);
+      afficher('succes', `Rôle modifié → ${LIBELLE_ROLE[role]}`);
       charger();
     } catch (err) {
-      afficher('erreur', `❌ ${err.message}`);
+      afficher('erreur', `${err.message}`);
       charger(); // Remet l'ancienne valeur affichée
     }
   }
@@ -231,12 +232,12 @@ function EspaceAdmin({ utilisateurCourant }) {
       );
       afficher(
         'succes',
-        `✅ ${rattachement.nom} → ${boutique ? boutique.nom : ''} — ses sessions ont été fermées`
+        `${rattachement.nom} → ${boutique ? boutique.nom : ''} — ses sessions ont été fermées`
       );
       setRattachement(null);
       charger();
     } catch (err) {
-      afficher('erreur', `❌ ${err.message}`);
+      afficher('erreur', `${err.message}`);
     }
   }
 
@@ -248,10 +249,10 @@ function EspaceAdmin({ utilisateurCourant }) {
     if (!confirmation) return;
     try {
       await modifierUtilisateur(u.id, { actif: !u.actif });
-      afficher('succes', u.actif ? '🔴 Compte désactivé' : '🟢 Compte réactivé');
+      afficher('succes', u.actif ? 'Compte désactivé' : 'Compte réactivé');
       charger();
     } catch (err) {
-      afficher('erreur', `❌ ${err.message}`);
+      afficher('erreur', `${err.message}`);
     }
   }
 
@@ -260,10 +261,10 @@ function EspaceAdmin({ utilisateurCourant }) {
     if (!reset || !reset.motDePasse) return;
     try {
       await reinitialiserMotDePasse(reset.id, reset.motDePasse);
-      afficher('succes', '🔑 Mot de passe réinitialisé — les sessions ont été fermées');
+      afficher('succes', 'Mot de passe réinitialisé — les sessions ont été fermées');
       setReset(null);
     } catch (err) {
-      afficher('erreur', `❌ ${err.message}`);
+      afficher('erreur', `${err.message}`);
     }
   }
 
@@ -272,10 +273,10 @@ function EspaceAdmin({ utilisateurCourant }) {
     if (!window.confirm(`Supprimer définitivement le compte de ${u.nom} ?`)) return;
     try {
       await supprimerUtilisateur(u.id);
-      afficher('succes', `🗑️ Compte de ${u.nom} supprimé`);
+      afficher('succes', `Compte de ${u.nom} supprimé`);
       charger();
     } catch (err) {
-      afficher('erreur', `❌ ${err.message}`);
+      afficher('erreur', `${err.message}`);
     }
   }
 
@@ -283,13 +284,13 @@ function EspaceAdmin({ utilisateurCourant }) {
     <div>
       {message && (
         <div className={`message ${message.type === 'erreur' ? 'message-erreur' : 'message-succes'}`}>
-          {message.texte}
+          <Icone nom={message.type === 'erreur' ? 'alerte' : 'check'} /> {message.texte}
         </div>
       )}
 
       {/* --- Formulaire de création --- */}
       <section className="bloc">
-        <h2>➕ Créer un compte</h2>
+        <h2><Icone nom="plus" /> Créer un compte</h2>
         <form className="formulaire" onSubmit={creer}>
           <div className="champ">
             <label>Nom complet *</label>
@@ -309,9 +310,9 @@ function EspaceAdmin({ utilisateurCourant }) {
           <div className="champ">
             <label>Rôle</label>
             <select name="role" value={formulaire.role} onChange={changerChamp}>
-              <option value="employe">🧑‍💼 Employé — la caisse</option>
-              <option value="gerant">🧑‍🏫 Gérant — sa boutique</option>
-              <option value="admin">👔 Administrateur — tout le réseau</option>
+              <option value="employe">Employé — la caisse</option>
+              <option value="gerant">Gérant — sa boutique</option>
+              <option value="admin">Administrateur — tout le réseau</option>
             </select>
           </div>
 
@@ -345,7 +346,7 @@ function EspaceAdmin({ utilisateurCourant }) {
           )}
           <div className="actions-formulaire">
             <button type="submit" className="btn-principal" disabled={enCours}>
-              {enCours ? 'Création…' : '➕ Créer le compte'}
+              {enCours ? 'Création…' : <><Icone nom="plus" /> Créer le compte</>}
             </button>
           </div>
         </form>
@@ -353,7 +354,7 @@ function EspaceAdmin({ utilisateurCourant }) {
 
       {/* --- Liste des comptes --- */}
       <section className="bloc">
-        <h2>👥 Comptes ({liste.length})</h2>
+        <h2><Icone nom="comptes" /> Comptes ({liste.length})</h2>
         {liste.length === 0 ? (
           <p className="vide">Aucun compte.</p>
         ) : (
@@ -395,11 +396,11 @@ function EspaceAdmin({ utilisateurCourant }) {
                     <td>
                       {u.role === 'admin' ? (
                         <span className="badge-role" title="Un administrateur peut gérer plusieurs boutiques">
-                          🌐 Ses boutiques
+                          <Icone nom="globe" /> Ses boutiques
                         </span>
                       ) : u.boutique_nom ? (
                         <span title={u.boutique_nom}>
-                          📍 {u.boutique_nom} <span className="badge-role">[{u.boutique_code}]</span>
+                          <Icone nom="position" /> {u.boutique_nom} <span className="badge-role">[{u.boutique_code}]</span>
                         </span>
                       ) : (
                         <button
@@ -407,13 +408,15 @@ function EspaceAdmin({ utilisateurCourant }) {
                           title="Ce compte n'appartient à aucune boutique : rattachez-le"
                           onClick={() => demanderRattachement(u, u.role)}
                         >
-                          ⚠️ À rattacher
+                          <Icone nom="alerte" /> À rattacher
                         </button>
                       )}
                     </td>
                     <td>
                       <span className={u.actif ? 'badge-actif' : 'badge-inactif'}>
-                        {u.actif ? '🟢 Actif' : '🔴 Inactif'}
+                        {u.actif
+                          ? <><Icone nom="point" className="icone-actif" /> Actif</>
+                          : <><Icone nom="point" className="icone-inactif" /> Inactif</>}
                       </span>
                     </td>
                     <td className="cellule-actions">
@@ -421,18 +424,20 @@ function EspaceAdmin({ utilisateurCourant }) {
                       <button
                         className="btn-modifier"
                         title="Réinitialiser le mot de passe"
+                        aria-label={`Réinitialiser le mot de passe de ${u.nom}`}
                         onClick={() => setReset({ id: u.id, nom: u.nom, motDePasse: '' })}
                       >
-                        🔑
+                        <Icone nom="cle" />
                       </button>
                       {/* Changer la boutique de rattachement */}
                       {u.role !== 'admin' && !moi && (
                         <button
                           className="btn-modifier"
                           title="Changer la boutique de ce compte"
+                          aria-label={`Changer la boutique de ${u.nom}`}
                           onClick={() => demanderRattachement(u)}
                         >
-                          🏠
+                          <Icone nom="maison" />
                         </button>
                       )}
                       {/* Activer / désactiver */}
@@ -440,9 +445,10 @@ function EspaceAdmin({ utilisateurCourant }) {
                         <button
                           className={u.actif ? 'btn-supprimer' : 'btn-modifier'}
                           title={u.actif ? 'Désactiver' : 'Réactiver'}
+                          aria-label={u.actif ? `Désactiver le compte de ${u.nom}` : `Réactiver le compte de ${u.nom}`}
                           onClick={() => basculerStatut(u)}
                         >
-                          {u.actif ? '🚫' : '✅'}
+                          {u.actif ? <Icone nom="interdit" /> : <Icone nom="check" />}
                         </button>
                       )}
                       {/* Supprimer */}
@@ -450,9 +456,10 @@ function EspaceAdmin({ utilisateurCourant }) {
                         <button
                           className="btn-supprimer"
                           title="Supprimer le compte"
+                          aria-label={`Supprimer le compte de ${u.nom}`}
                           onClick={() => supprimer(u)}
                         >
-                          🗑️
+                          <Icone nom="corbeille" />
                         </button>
                       )}
                     </td>
@@ -467,7 +474,7 @@ function EspaceAdmin({ utilisateurCourant }) {
         {reset && (
           <div className="panneau-reset">
             <p>
-              🔑 Nouveau mot de passe pour <strong>{reset.nom}</strong> :
+              <Icone nom="cle" /> Nouveau mot de passe pour <strong>{reset.nom}</strong> :
             </p>
             <input
               type="password"
@@ -489,7 +496,7 @@ function EspaceAdmin({ utilisateurCourant }) {
         {rattachement && (
           <div className="panneau-reset">
             <p>
-              🏠{' '}
+              <Icone nom="maison" />{' '}
               {rattachement.rolePrevue
                 ? `Nouveau rôle « ${LIBELLE_ROLE[rattachement.rolePrevue]} » pour `
                 : 'Boutique de rattachement de '}
@@ -529,14 +536,14 @@ function EspaceAdmin({ utilisateurCourant }) {
       {/* ================= Sauvegardes de la base ================= */}
       <section className="bloc">
         <div className="entete-section">
-          <h2>💾 Sauvegardes de mes boutiques</h2>
+          <h2><Icone nom="enregistrer" /> Sauvegardes de mes boutiques</h2>
           <button className="btn-principal" onClick={creerCopie}>
-            📌 Créer une sauvegarde
+            <Icone nom="enregistrer" /> Créer une sauvegarde
           </button>
         </div>
 
         <p className="note-securite">
-          🔒 Un fichier ne contient que les données de <strong>vos</strong> boutiques (produits,
+          <Icone nom="cadenas" /> Un fichier ne contient que les données de <strong>vos</strong> boutiques (produits,
           stock, ventes, commandes) au format JSON — aucun autre magasin n’y figure. Les 7
           sauvegardes les plus récentes sont conservées.
         </p>
@@ -544,7 +551,7 @@ function EspaceAdmin({ utilisateurCourant }) {
         {/* --- Restauration d'un fichier téléchargé --- */}
         <div className="restauration-sauvegarde">
           <label className={`btn-secondaire bouton-fichier ${restauration ? 'desactive' : ''}`}>
-            {restauration ? '♻️ Restauration…' : '⬆️ Restaurer une sauvegarde…'}
+            {restauration ? <><Icone nom="rafraichir" /> Restauration…</> : <><Icone nom="televerser" /> Restaurer une sauvegarde…</>}
             <input
               type="file"
               accept=".json,application/json"
@@ -583,7 +590,7 @@ function EspaceAdmin({ utilisateurCourant }) {
                       className="valeur-lien"
                       href={`${BASE_API}/sauvegardes/${s.nom}`}
                     >
-                      ⬇️ Télécharger
+                      <Icone nom="telecharger" /> Télécharger
                     </a>
                   </td>
                 </tr>

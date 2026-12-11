@@ -6,6 +6,7 @@
 // ============================================================
 
 import { Component } from 'react';
+import { Icone } from './Icones';
 
 class ErrorBoundary extends Component {
   state = { erreur: null };
@@ -25,7 +26,7 @@ class ErrorBoundary extends Component {
     return (
       <div className="page-connexion">
         <div className="boite-connexion">
-          <h1>⚠️ Une erreur est survenue</h1>
+          <h1><Icone nom="alerte" /> Une erreur est survenue</h1>
           <p className="sous-titre">
             Cet écran n'a pas pu s'afficher. Vos données n'ont pas été modifiées.
           </p>
@@ -34,7 +35,7 @@ class ErrorBoundary extends Component {
             className="btn-principal"
             onClick={() => window.location.reload()}
           >
-            🔄 Recharger la page
+            <Icone nom="rafraichir" /> Recharger la page
           </button>
         </div>
       </div>

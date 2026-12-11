@@ -12,6 +12,8 @@ import {
   getHistoriqueProduit,
   telechargerCSV,
 } from '../api';
+import { SqueletteTableau } from './Squelettes';
+import { Icone } from './Icones';
 
 // Modèle d'un produit vide (pour réinitialiser le formulaire)
 const PRODUIT_VIDE = {
@@ -62,9 +64,9 @@ function Produits({ peutGerer = false, estAdmin = false }) {
   async function exporterCSV() {
     try {
       await telechargerCSV('/export/produits', 'stock.csv');
-      afficher('succes', '⬇️ Fichier CSV du stock téléchargé');
+      afficher('succes', 'Fichier CSV du stock téléchargé');
     } catch (err) {
-      afficher('erreur', `❌ ${err.message}`);
+      afficher('erreur', `${err.message}`);
     }
   }
 
@@ -87,16 +89,16 @@ function Produits({ peutGerer = false, estAdmin = false }) {
       if (enEdition) {
         // Le motif part avec la modification → enregistré dans le journal
         await modifierProduit(enEdition, { ...formulaire, motif });
-        afficher('succes', `✅ « ${formulaire.nom} » modifié — motif : ${motif}`);
+        afficher('succes', `« ${formulaire.nom} » modifié — motif : ${motif}`);
       } else {
         await creerProduit(formulaire);
-        afficher('succes', `✅ « ${formulaire.nom} » ajouté`);
+        afficher('succes', `« ${formulaire.nom} » ajouté`);
       }
       setFormulaire(PRODUIT_VIDE);
       setEnEdition(null);
       charger();
     } catch (err) {
-      afficher('erreur', `❌ ${err.message}`);
+      afficher('erreur', `${err.message}`);
     }
   }
 
@@ -113,10 +115,10 @@ function Produits({ peutGerer = false, estAdmin = false }) {
     if (!window.confirm(`Supprimer définitivement « ${p.nom} » ?`)) return;
     try {
       await supprimerProduit(p.id);
-      afficher('succes', `🗑️ « ${p.nom} » supprimé`);
+      afficher('succes', `« ${p.nom} » supprimé`);
       charger();
     } catch (err) {
-      afficher('erreur', `❌ ${err.message}`);
+      afficher('erreur', `${err.message}`);
     }
   }
 
@@ -132,7 +134,7 @@ function Produits({ peutGerer = false, estAdmin = false }) {
       const lignes = await getHistoriqueProduit(p.id);
       setHistorique({ nom: p.nom, lignes });
     } catch (err) {
-      afficher('erreur', `❌ ${err.message}`);
+      afficher('erreur', `${err.message}`);
     }
   }
 
@@ -141,14 +143,14 @@ function Produits({ peutGerer = false, estAdmin = false }) {
       {/* --- Message de retour (succès ou erreur) --- */}
       {message && (
         <div className={`message ${message.type === 'erreur' ? 'message-erreur' : 'message-succes'}`}>
-          {message.texte}
+          <Icone nom={message.type === 'erreur' ? 'alerte' : 'check'} /> {message.texte}
         </div>
       )}
 
       {/* --- Formulaire : réservé à l'admin et au gérant (le caissier ne vend que) --- */}
       {peutGerer && (
       <section className="bloc">
-        <h2>{enEdition ? '✏️ Modifier le produit' : '➕ Ajouter un produit'}</h2>
+        <h2><Icone nom="crayon" /> {enEdition ? 'Modifier le produit' : 'Ajouter un produit'}</h2>
         <form className="formulaire" onSubmit={soumettre}>
           <div className="champ">
             <label>Nom *</label>
@@ -198,7 +200,7 @@ function Produits({ peutGerer = false, estAdmin = false }) {
           {/* --- Motif OBLIGATOIRE lors d'une modification (traçabilité admin) --- */}
           {enEdition && (
             <div className="champ champ-motif">
-              <label>📝 Motif de la modification *</label>
+              <label><Icone nom="crayon" /> Motif de la modification *</label>
               <input
                 name="motif"
                 value={motif}
@@ -212,7 +214,7 @@ function Produits({ peutGerer = false, estAdmin = false }) {
           )}
           <div className="actions-formulaire">
             <button type="submit" className="btn-principal">
-              {enEdition ? '💾 Enregistrer' : '➕ Ajouter'}
+              {enEdition ? <><Icone nom="enregistrer" /> Enregistrer</> : <><Icone nom="plus" /> Ajouter</>}
             </button>
             {enEdition && (
               <button type="button" className="btn-secondaire" onClick={annuler}>
@@ -227,8 +229,9 @@ function Produits({ peutGerer = false, estAdmin = false }) {
       {/* --- Barre de recherche --- */}
       <section className="bloc">
         <div className="barre-recherche">
+          <Icone nom="recherche" className="icone-recherche" />
           <input
-            placeholder="🔍 Rechercher un produit ou un code-barres…"
+            placeholder="Rechercher un produit ou un code-barres…"
             value={recherche}
             onChange={(e) => setRecherche(e.target.value)}
           />
@@ -247,24 +250,24 @@ function Produits({ peutGerer = false, estAdmin = false }) {
             className={`filtre ${filtreExpiration === 7 ? 'filtre-actif' : ''}`}
             onClick={() => setFiltreExpiration(7)}
           >
-            ⏰ Expire sous 7 jours
+            <Icone nom="horloge" /> Expire sous 7 jours
           </button>
           <button
             className={`filtre ${filtreExpiration === 0 ? 'filtre-actif' : ''}`}
             onClick={() => setFiltreExpiration(0)}
           >
-            ❌ Périmés
+            <Icone nom="alerte" /> Périmés
           </button>
           {peutGerer && (
             <button className="filtre filtre-export" onClick={exporterCSV}>
-              ⬇️ Exporter en CSV
+              <Icone nom="telecharger" /> Exporter en CSV
             </button>
           )}
         </div>
 
         {/* --- Tableau des produits --- */}
         {chargement ? (
-          <p className="message-chargement">Chargement…</p>
+          <SqueletteTableau lignes={5} colonnes={6} />
         ) : produits.length === 0 ? (
           <p className="vide">Aucun produit trouvé.</p>
         ) : (
@@ -282,7 +285,8 @@ function Produits({ peutGerer = false, estAdmin = false }) {
             <tbody>
               {produits.map((p) => {
                 // Calcul de la marge bénéficiaire par unité
-                const marge = (p.prix_vente - p.prix_achat).toLocaleString('fr-FR');
+                const margeBrute = p.prix_vente - p.prix_achat;
+                const marge = margeBrute.toLocaleString('fr-FR');
                 return (
                   <tr key={p.id} className={p.quantite <= p.seuil_alerte ? 'ligne-alerte' : ''}>
                     <td>
@@ -314,9 +318,15 @@ function Produits({ peutGerer = false, estAdmin = false }) {
                       ) : (
                         `${p.prix_vente.toLocaleString('fr-FR')} FCFA`
                       )}
-                      <small className="marge"> (+{marge} FCFA)</small>
+                      <small className={`marge ${margeBrute < 0 ? 'marge-negative' : ''}`}>
+                        {' '}({margeBrute >= 0 ? '+' : ''}{marge} FCFA)
+                      </small>
                     </td>
-                    <td className={p.quantite <= p.seuil_alerte ? 'stock-alerte' : ''}>
+                    <td className={
+                      p.quantite === 0 ? 'stock-rupture'
+                        : p.quantite <= p.seuil_alerte ? 'stock-alerte'
+                          : ''
+                    }>
                       {peutGerer ? (
                         <button className="valeur-lien" title="Voir l'historique (admin)"
                                 onClick={() => voirHistorique(p)}>
@@ -328,11 +338,11 @@ function Produits({ peutGerer = false, estAdmin = false }) {
                     </td>
                     <td className="cellule-actions">
                       {peutGerer && (
-                        <button className="btn-modifier" onClick={() => editer(p)}>✏️</button>
+                        <button className="btn-modifier" onClick={() => editer(p)} title={`Modifier ${p.nom}`} aria-label={`Modifier ${p.nom}`}><Icone nom="crayon" /></button>
                       )}
                       {/* La suppression est réservée à l'administrateur */}
                       {estAdmin && (
-                        <button className="btn-supprimer" onClick={() => supprimer(p)}>🗑️</button>
+                        <button className="btn-supprimer" onClick={() => supprimer(p)} title={`Supprimer ${p.nom}`} aria-label={`Supprimer ${p.nom}`}><Icone nom="corbeille" /></button>
                       )}
                     </td>
                   </tr>
@@ -348,8 +358,8 @@ function Produits({ peutGerer = false, estAdmin = false }) {
         <div className="modale-fond" onClick={() => setHistorique(null)}>
           <div className="modale" onClick={(e) => e.stopPropagation()}>
             <div className="modale-entete">
-              <h2>🕘 Historique — {historique.nom}</h2>
-              <button className="modale-fermer" onClick={() => setHistorique(null)}>✕</button>
+              <h2><Icone nom="horloge" /> Historique — {historique.nom}</h2>
+              <button className="modale-fermer" onClick={() => setHistorique(null)} aria-label="Fermer l'historique"><Icone nom="croix" /></button>
             </div>
 
             {historique.lignes.length === 0 ? (
@@ -418,7 +428,7 @@ function decouperDate(valeur) {
   return { date: date || '—', heure: heure || '—' };
 }
 
-// ⏰ Badge d'expiration : rouge = périmé, orange = très proche,
+// Badge d'expiration : rouge = périmé, orange = très proche,
 // jaune = dans la semaine, gris = simple rappel de date
 function expirationBadge(dateStr) {
   if (!dateStr) return null;
@@ -438,11 +448,11 @@ function expirationBadge(dateStr) {
 
 // Libellés français des actions du journal
 const ACTION_LIBELLES = {
-  creation: '➕ Création',
-  modification: '✏️ Modification',
-  suppression: '🗑️ Suppression',
-  entree: '⬇️ Entrée',
-  sortie: '⬆️ Sortie',
+  creation: 'Création',
+  modification: 'Modification',
+  suppression: 'Suppression',
+  entree: 'Entrée',
+  sortie: 'Sortie',
 };
 
 // Affiche une ligne d'historique de façon lisible

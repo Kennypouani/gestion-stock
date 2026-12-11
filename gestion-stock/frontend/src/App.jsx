@@ -15,6 +15,8 @@ import ChangerMotDePasse from './components/ChangerMotDePasse';
 import CreationBoutique from './components/CreationBoutique';
 import PolitiqueConfidentialite from './components/PolitiqueConfidentialite';
 import ConditionsGenerales from './components/ConditionsGenerales';
+import { SquelettePage } from './components/Squelettes';
+import { Icone } from './components/Icones';
 import { getUtilisateurCourant, deconnexion } from './api';
 import { METADONNEES, appliquerMetadonnees } from './metadonnees';
 import './App.css';
@@ -131,7 +133,7 @@ function App() {
     return (
       <div className="page-connexion">
         <div className="boite-connexion">
-          <h1>🧭 Page introuvable</h1>
+          <h1><Icone nom="boussole" /> Page introuvable</h1>
           <p className="sous-titre">
             L'adresse « {chemin} » ne correspond à aucun écran de l'application.
           </p>
@@ -143,7 +145,7 @@ function App() {
               setChemin('/');
             }}
           >
-            ⬅️ Revenir à l'application
+            <Icone nom="retour" /> Revenir à l'application
           </button>
         </div>
       </div>
@@ -152,7 +154,7 @@ function App() {
 
   // --- Écran de chargement (pendant la vérification de session) ---
   if (verification) {
-    return <div className="message-chargement centrage">Vérification de la session…</div>;
+    return <SquelettePage />;
   }
 
   // --- Non connecté → uniquement la page de connexion ---
@@ -204,7 +206,7 @@ function App() {
   const peutGerer = estAdmin || estGerant;
 
   const LIBELLE_ROLE = estAdmin ? 'ADMIN' : estGerant ? 'GÉRANT' : 'EMPLOYÉ';
-  const ICONE_ROLE = estAdmin ? '👔' : estGerant ? '🧑‍🏫' : '🧑‍💼';
+  const ICONE_ROLE = estAdmin ? 'admin' : estGerant ? 'gerant' : 'employe';
 
   // --- Onglets autorisés selon le rôle ---
   // employé  → caisse + stock (il encaisse, il ne gère pas)
@@ -213,25 +215,25 @@ function App() {
   // admin    → tout + la gestion des comptes et des sauvegardes
   const ONGLETS = estAdmin
     ? [
-        { id: 'tableau-bord', libelle: '📊 Tableau de bord' },
-        { id: 'produits', libelle: '📦 Produits' },
-        { id: 'mouvements', libelle: '🔄 Mouvements' },
-        { id: 'caisse', libelle: '🧾 Caisse' },
-        { id: 'fournisseurs', libelle: '🚚 Fournisseurs' },
-        { id: 'boutiques', libelle: '🏪 Boutiques' },
-        { id: 'comptes', libelle: '👥 Comptes' },
+        { id: 'tableau-bord', libelle: 'Tableau de bord', icone: 'tableau' },
+        { id: 'produits', libelle: 'Produits', icone: 'produits' },
+        { id: 'mouvements', libelle: 'Mouvements', icone: 'mouvements' },
+        { id: 'caisse', libelle: 'Caisse', icone: 'ticket' },
+        { id: 'fournisseurs', libelle: 'Fournisseurs', icone: 'fournisseurs' },
+        { id: 'boutiques', libelle: 'Boutiques', icone: 'boutiques' },
+        { id: 'comptes', libelle: 'Comptes', icone: 'comptes' },
       ]
     : estGerant
       ? [
-          { id: 'tableau-bord', libelle: '📊 Tableau de bord' },
-          { id: 'produits', libelle: '📦 Produits' },
-          { id: 'mouvements', libelle: '🔄 Mouvements' },
-          { id: 'caisse', libelle: '🧾 Caisse' },
-          { id: 'fournisseurs', libelle: '🚚 Fournisseurs' },
+          { id: 'tableau-bord', libelle: 'Tableau de bord', icone: 'tableau' },
+          { id: 'produits', libelle: 'Produits', icone: 'produits' },
+          { id: 'mouvements', libelle: 'Mouvements', icone: 'mouvements' },
+          { id: 'caisse', libelle: 'Caisse', icone: 'ticket' },
+          { id: 'fournisseurs', libelle: 'Fournisseurs', icone: 'fournisseurs' },
         ]
       : [
-          { id: 'caisse', libelle: '🧾 Caisse' },
-          { id: 'produits', libelle: '📦 Produits' },
+          { id: 'caisse', libelle: 'Caisse', icone: 'ticket' },
+          { id: 'produits', libelle: 'Produits', icone: 'produits' },
         ];
 
   // Onglet effectif : si l'état pointe vers un onglet interdit
@@ -243,10 +245,10 @@ function App() {
       {/* --- En-tête avec le titre, l'utilisateur et la navigation --- */}
       <header className="entete">
         <div className="ligne-entete">
-          <h1>🛒 Gestion de Stock & Supermarché</h1>
+          <h1><Icone nom="panier" /> Gestion de Stock & Supermarché</h1>
           <div className="bloc-utilisateur">
             <span className="info-utilisateur">
-              {ICONE_ROLE} {utilisateur.nom}
+              <Icone nom={ICONE_ROLE} /> {utilisateur.nom}
               <span
                 className={`badge-role ${estAdmin ? 'badge-admin' : estGerant ? 'badge-gerant' : ''}`}
               >
@@ -258,12 +260,16 @@ function App() {
                   : utilisateur.boutique && ` · ${utilisateur.boutique.nom}`}
               </span>
             </span>
-            <button className="btn-mot-de-passe" onClick={() => setModaleMotDePasse(true)} title="Changer mon mot de passe">
-              🔑
-            </button>
-            <button className="btn-deconnexion" onClick={seDeconnecter}>
-              🚪 Déconnexion
-            </button>
+            {/* Les deux boutons restent côte à côte quand l'en-tête passe
+                sur deux lignes (petit écran) */}
+            <div className="actions-utilisateur">
+              <button className="btn-mot-de-passe" onClick={() => setModaleMotDePasse(true)} title="Changer mon mot de passe" aria-label="Changer mon mot de passe">
+                <Icone nom="cle" />
+              </button>
+              <button className="btn-deconnexion" onClick={seDeconnecter}>
+                <Icone nom="deconnexion" /> Déconnexion
+              </button>
+            </div>
           </div>
         </div>
         <nav className="navigation">
@@ -273,7 +279,7 @@ function App() {
               className={ongletActif === o.id ? 'actif' : ''}
               onClick={() => setOnglet(o.id)}
             >
-              {o.libelle}
+              <Icone nom={o.icone} /> {o.libelle}
             </button>
           ))}
         </nav>
@@ -305,7 +311,7 @@ function App() {
             className="lien-politique"
             onClick={() => allerA('/confidentialite')}
           >
-            🔒 Politique de confidentialité
+            <Icone nom="cadenas" /> Politique de confidentialité
           </button>
           <span className="separateur">·</span>
           <button
@@ -313,7 +319,7 @@ function App() {
             className="lien-politique"
             onClick={() => allerA('/conditions-generales')}
           >
-            📄 Conditions générales
+            <Icone nom="document" /> Conditions générales
           </button>
         </div>
       </footer>

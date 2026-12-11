@@ -5,11 +5,13 @@
 // il ne remplace pas le contrat de travail ni le contrat commercial.
 // ============================================================
 
+import { Icone } from './Icones';
+
 function ConditionsGenerales({ onRetour, onOuvrirConfidentialite }) {
   return (
     <div className="page-document">
       <div className="boite-document">
-        <h1>📄 Conditions générales d'utilisation</h1>
+        <h1><Icone nom="document" /> Conditions générales d'utilisation</h1>
         <p className="date-document">Dernière mise à jour : 18 novembre 2026</p>
 
         <p>
@@ -143,11 +145,11 @@ function ConditionsGenerales({ onRetour, onOuvrirConfidentialite }) {
 
         <div className="actions-document">
           <button type="button" className="btn-principal" onClick={onRetour}>
-            ⬅️ Revenir à l'application
+            <Icone nom="retour" /> Revenir à l'application
           </button>
           <div className="liens-document liens-document-gauche">
             <button type="button" className="lien-politique" onClick={onOuvrirConfidentialite}>
-              🔒 Voir la politique de confidentialité
+              <Icone nom="cadenas" /> Voir la politique de confidentialité
             </button>
           </div>
         </div>
