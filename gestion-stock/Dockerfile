@@ -54,8 +54,11 @@ VOLUME ["/app/donnees"]
 USER node
 EXPOSE 5000
 
+# FORCER_HTTPS (actif par défaut en production) répond 308 à un appel
+# local en clair. On accepte 200 comme 308, et on ne suit pas la
+# redirection : sinon le fetch bascule en HTTPS sur 127.0.0.1 et échoue.
 HEALTHCHECK --interval=30s --timeout=5s --start-period=20s --retries=3 \
-  CMD node -e "fetch('http://127.0.0.1:5000/api/sante').then((r) => process.exit(r.ok ? 0 : 1)).catch(() => process.exit(1))"
+  CMD node -e "fetch('http://127.0.0.1:5000/api/sante',{redirect:'manual'}).then((r) => process.exit(r.status === 200 || r.status === 308 ? 0 : 1)).catch(() => process.exit(1))"
 
 CMD ["node", "server.js"]
 

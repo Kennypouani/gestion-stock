@@ -19,6 +19,15 @@ frontend/test-results
 frontend/playwright-report
 frontend/e2e
 
+# Sauvegardes : celles de l'application sont déjà exclues plus haut,
+# celles de l'hôte (archives du volume) peuvent peser des centaines de Mo
+sauvegardes-hote
+sauvegardes-locales
+
+# Documentation et visuels : inutiles dans l'image
+docs
+visuels-linkedin
+
 # Divers
 .git
 .gitignore

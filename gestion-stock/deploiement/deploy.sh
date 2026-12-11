@@ -129,6 +129,13 @@ installer_docker() {
   docker compose version >/dev/null 2>&1 ||
     erreur "Le plugin « docker compose » est absent (apt install docker-compose-plugin)."
   systemctl enable --now docker >/dev/null 2>&1 || true
+
+  # git sert au clone puis à « deploy.sh update ». Certaines images
+  # minimales (Debian cloud) ne l'ont pas.
+  if ! a git; then
+    log "Installation de git (mises à jour)"
+    apt-get install -y -qq git
+  fi
 }
 
 # --- Installation et configuration de Caddy (TLS automatique) ---------
@@ -256,6 +263,7 @@ mettre_a_jour() {
     attention "API arrêtée : sauvegarde ignorée, la mise à jour continue."
   fi
 
+  a git || erreur "git est absent : sudo apt-get install -y git."
   log "Récupération du code (git pull --ff-only)"
   git -C "$RACINE" pull --ff-only
 
