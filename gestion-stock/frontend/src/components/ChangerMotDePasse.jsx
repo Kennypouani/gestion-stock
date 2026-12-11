@@ -9,9 +9,10 @@
 // un mot de passe provisoire fixé par l'administrateur).
 // ============================================================
 
-import { useState } from 'react';
+import { useState, useRef } from 'react';
 import { changerMotDePasse } from '../api';
 import { Icone } from './Icones';
+import { useFocusFenetre } from '../focusFenetre';
 
 function ChangerMotDePasse({ onFerme, obligatoire = false, onTermine }) {
   const [ancien, setAncien] = useState('');
@@ -20,6 +21,9 @@ function ChangerMotDePasse({ onFerme, obligatoire = false, onTermine }) {
   const [message, setMessage] = useState(null);
   const [envoi, setEnvoi] = useState(false);
   const [termine, setTermine] = useState(false);
+  // Focus dans la fenêtre ; Échap ferme, sauf quand le changement est imposé
+  const fenetre = useRef(null);
+  useFocusFenetre(fenetre, obligatoire ? null : onFerme, !termine);
 
   async function soumettre(e) {
     e.preventDefault();
@@ -80,7 +84,7 @@ function ChangerMotDePasse({ onFerme, obligatoire = false, onTermine }) {
 
   return (
     <div className="modale-fond" onClick={obligatoire ? undefined : onFerme}>
-      <div className="modale modale-petite" onClick={(e) => e.stopPropagation()}>
+      <div className="modale modale-petite" ref={fenetre} onClick={(e) => e.stopPropagation()}>
         <div className="modale-entete">
           <h2>{obligatoire ? <><Icone nom="cadenas" /> Nouveau mot de passe obligatoire</> : <><Icone nom="cle" /> Changer mon mot de passe</>}</h2>
           {!obligatoire && (

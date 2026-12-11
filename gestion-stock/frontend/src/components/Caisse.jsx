@@ -5,10 +5,11 @@
 // ticket + les mouvements + le journal dans une transaction.
 // ============================================================
 
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { getProduits, creerVente, getVentes } from '../api';
 import { SqueletteCatalogue } from './Squelettes';
 import { Icone } from './Icones';
+import { useFocusFenetre } from '../focusFenetre';
 
 const MOYENS = [
   { valeur: 'especes', libelle: 'Espèces' },
@@ -30,6 +31,9 @@ function Caisse({ utilisateur }) {
   const [ticket, setTicket] = useState(null); // ticket fraîchement encaissé
   const [envoi, setEnvoi] = useState(false);
   const [chargementCatalogue, setChargementCatalogue] = useState(true);
+  // Ticket imprimable : le focus entre dans la fenêtre et Échap la ferme
+  const fenetreTicket = useRef(null);
+  useFocusFenetre(fenetreTicket, () => setTicket(null), Boolean(ticket));
 
   useEffect(() => {
     getProduits()
@@ -304,7 +308,7 @@ function Caisse({ utilisateur }) {
       {/* ---------- MODALE DU TICKET (imprimable) ---------- */}
       {ticket && (
         <div className="modale-fond" onClick={() => setTicket(null)}>
-          <div className="modale modale-ticket" onClick={(e) => e.stopPropagation()}>
+          <div className="modale modale-ticket" ref={fenetreTicket} onClick={(e) => e.stopPropagation()}>
             <div className="modale-entete">
               <h2><Icone nom="ticket" /> Ticket {ticket.numero}</h2>
               <button className="modale-fermer" onClick={() => setTicket(null)} aria-label="Fermer le ticket"><Icone nom="croix" /></button>

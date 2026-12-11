@@ -3,7 +3,7 @@
 // C'est l'écran principal de gestion du catalogue
 // ============================================================
 
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import {
   getProduits,
   creerProduit,
@@ -14,6 +14,7 @@ import {
 } from '../api';
 import { SqueletteTableau } from './Squelettes';
 import { Icone } from './Icones';
+import { useFocusFenetre } from '../focusFenetre';
 
 // Modèle d'un produit vide (pour réinitialiser le formulaire)
 const PRODUIT_VIDE = {
@@ -39,6 +40,9 @@ function Produits({ peutGerer = false, estAdmin = false }) {
   const [chargement, setChargement] = useState(true);
   // Historique affiché : { nom, lignes } ou null (fermé)
   const [historique, setHistorique] = useState(null);
+  // Fenêtre d'historique : focus à l'ouverture, Échap pour fermer
+  const fenetreHistorique = useRef(null);
+  useFocusFenetre(fenetreHistorique, () => setHistorique(null), Boolean(historique));
 
   // Recharge la liste à chaque changement de la recherche OU du filtre
   useEffect(() => {
@@ -356,7 +360,7 @@ function Produits({ peutGerer = false, estAdmin = false }) {
       {/* --- PANNEAU D'HISTORIQUE (modal) --- */}
       {historique && (
         <div className="modale-fond" onClick={() => setHistorique(null)}>
-          <div className="modale" onClick={(e) => e.stopPropagation()}>
+          <div className="modale" ref={fenetreHistorique} onClick={(e) => e.stopPropagation()}>
             <div className="modale-entete">
               <h2><Icone nom="horloge" /> Historique — {historique.nom}</h2>
               <button className="modale-fermer" onClick={() => setHistorique(null)} aria-label="Fermer l'historique"><Icone nom="croix" /></button>

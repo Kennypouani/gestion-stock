@@ -5,7 +5,7 @@
 //    « Reçue » met le stock à jour côté serveur et journalise.
 // ============================================================
 
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import {
   getFournisseurs,
   creerFournisseur,
@@ -19,6 +19,7 @@ import {
   getProduits,
 } from '../api';
 import { Icone } from './Icones';
+import { useFocusFenetre } from '../focusFenetre';
 
 const FORMULAIRE_VIDE = {
   nom: '',
@@ -56,6 +57,9 @@ function Fournisseurs({ estAdmin = false }) {
 
   // Détail d'une commande ouverte en modale
   const [commandeOuverte, setCommandeOuverte] = useState(null);
+  // Détail de commande : focus à l'ouverture, Échap pour fermer
+  const fenetreCommande = useRef(null);
+  useFocusFenetre(fenetreCommande, () => setCommandeOuverte(null), Boolean(commandeOuverte));
 
   useEffect(() => {
     charger();
@@ -523,7 +527,7 @@ function Fournisseurs({ estAdmin = false }) {
       {/* ---------------- Modale détail commande ---------------- */}
       {commandeOuverte && (
         <div className="modale-fond" onClick={() => setCommandeOuverte(null)}>
-          <div className="modale" onClick={(e) => e.stopPropagation()}>
+          <div className="modale" ref={fenetreCommande} onClick={(e) => e.stopPropagation()}>
             <div className="modale-entete">
               <h2><Icone nom="ticket" /> {commandeOuverte.numero} — {commandeOuverte.fournisseur_nom}</h2>
               <button className="modale-fermer" onClick={() => setCommandeOuverte(null)} aria-label="Fermer le détail de la commande"><Icone nom="croix" /></button>

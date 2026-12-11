@@ -12,6 +12,7 @@
 import { useState, useEffect, useRef } from 'react';
 import { getBoutiques, creerBoutique } from '../api';
 import { Icone } from './Icones';
+import { useFocusFenetre } from '../focusFenetre';
 
 const BOUTIQUE_VIDE = {
   nom: '',
@@ -30,6 +31,9 @@ function CreationBoutique({ pleinEcran = false, onCree, onDeconnexion = null }) 
   // Bulle affichée quand aucun numéro de ticket n'a été saisi
   const [bulle, setBulle] = useState(false);
   const champCode = useRef(null);
+  // Bulle du numéro de ticket : focus à l'ouverture, Échap pour fermer
+  const fenetreBulle = useRef(null);
+  useFocusFenetre(fenetreBulle, () => setBulle(false), bulle);
 
   useEffect(() => {
     getBoutiques()
@@ -160,7 +164,7 @@ function CreationBoutique({ pleinEcran = false, onCree, onDeconnexion = null }) 
   // --- Bulle : aucun numéro de ticket saisi ---
   const bulleCode = bulle && (
     <div className="modale-fond" onClick={() => setBulle(false)}>
-      <div className="modale bulle-numero" onClick={(e) => e.stopPropagation()}>
+      <div className="modale bulle-numero" ref={fenetreBulle} onClick={(e) => e.stopPropagation()}>
         <div className="modale-entete">
           <h2><Icone nom="alerte" /> Numéro de ticket non renseigné</h2>
           <button className="modale-fermer" onClick={() => setBulle(false)} type="button" aria-label="Fermer la fenêtre">

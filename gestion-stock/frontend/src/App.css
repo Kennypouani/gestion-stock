@@ -152,6 +152,20 @@ body {
    sinon le libellé se coupe sur deux lignes dans une seule colonne */
 .formulaire > .ligne-total { grid-column: 1 / -1; }
 
+/* --- Focus clavier ---
+   Un anneau plus épais que celui du navigateur, bleu sur fond clair et
+   blanc dans l'en-tête bleu où un contour foncé serait invisible. */
+button:focus-visible,
+a:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible,
+[tabindex]:focus-visible {
+  outline: 2px solid var(--bleu);
+  outline-offset: 2px;
+}
+.entete :focus-visible { outline-color: var(--blanc); }
+
 /* --- Boutons --- */
 .btn-principal {
   background: var(--bleu);
