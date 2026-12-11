@@ -18,12 +18,19 @@ export function useFocusFenetre(refConteneur, onFerme, actif = true) {
   // à chaque rendu, donc le focus n'est pas volé pendant la saisie.
   const fermer = useRef(onFerme);
   fermer.current = onFerme;
+  // Bouton qui a ouvert la fenêtre (gardé même si l'effet est rejoué)
+  const origine = useRef(null);
 
   useEffect(() => {
     const conteneur = refConteneur.current;
     if (!actif || !conteneur) return undefined;
 
-    const precedent = document.activeElement;
+    // Si le focus est déjà dans la fenêtre, c'est un second passage de
+    // l'effet : on garde le bouton d'origine mémorisé.
+    if (!conteneur.contains(document.activeElement)) {
+      origine.current = document.activeElement;
+    }
+
     const visibles = () =>
       [...conteneur.querySelectorAll(SELECTEUR)].filter((el) => el.offsetParent !== null);
 
@@ -55,7 +62,25 @@ export function useFocusFenetre(refConteneur, onFerme, actif = true) {
     document.addEventListener('keydown', surTouche);
     return () => {
       document.removeEventListener('keydown', surTouche);
-      if (precedent instanceof HTMLElement) precedent.focus();
+      // On attend la fin du rendu : une vente peut désactiver le bouton
+      // d'origine (« Encaisser ») dans le même passage.
+      setTimeout(() => {
+        // Fenêtre encore affichée (remontage de développement) : ne rien faire.
+        if (conteneur.isConnected) return;
+        // Un bouton devenu inactif (ou le <body>) n'accepte pas le focus :
+        // on retombe alors sur le contenu principal.
+        const retour = origine.current;
+        const accepte =
+          retour instanceof HTMLElement &&
+          retour !== document.body &&
+          retour.isConnected &&
+          !retour.disabled;
+        if (accepte) {
+          retour.focus();
+        } else {
+          document.querySelector('main')?.focus();
+        }
+      }, 0);
     };
   }, [refConteneur, actif]);
 }

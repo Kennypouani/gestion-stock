@@ -286,7 +286,9 @@ function App() {
       </header>
 
       {/* --- Contenu : un seul composant affiché à la fois --- */}
-      <main className="contenu">
+      {/* tabIndex -1 : le contenu peut recevoir le focus au clavier
+          (retour après une fenêtre dont le bouton d'origine est inactif) */}
+      <main className="contenu" tabIndex={-1}>
         {ongletActif === 'tableau-bord' && peutGerer && <TableauDeBord />}
         {ongletActif === 'produits' && (
           <Produits peutGerer={peutGerer} estAdmin={estAdmin} />
