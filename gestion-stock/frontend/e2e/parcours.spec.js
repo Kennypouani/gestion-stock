@@ -48,8 +48,8 @@ const champ = (page, libelle) =>
 
 async function connexionAdmin(page) {
   await page.getByRole('button', { name: /Administrateur — admin@magasin\.fr/ }).click();
-  await page.getByRole('button', { name: '🔑 Se connecter' }).click();
-  await expect(page.getByRole('button', { name: '🧾 Caisse', exact: true })).toBeVisible();
+  await page.getByRole('button', { name: 'Se connecter' }).click();
+  await expect(page.getByRole('button', { name: 'Caisse', exact: true })).toBeVisible();
 }
 
 test('1. Un compte neuf crée sa boutique avant tout accès', async ({ page }) => {
@@ -69,11 +69,11 @@ test('1. Un compte neuf crée sa boutique avant tout accès', async ({ page }) =
   // --- Première connexion : uniquement la création de boutique ---
   await page.locator('input[placeholder="exemple@magasin.fr"]').fill(email);
   await page.locator('input[type="password"]').fill(motDePasse);
-  await page.getByRole('button', { name: '🔑 Se connecter' }).click();
+  await page.getByRole('button', { name: 'Se connecter' }).click();
 
   await expect(page.getByRole('heading', { name: /Créez votre boutique/ })).toBeVisible();
   // Aucun onglet métier n'est accessible tant que la boutique n'existe pas
-  await expect(page.getByRole('button', { name: '🧾 Caisse', exact: true })).toHaveCount(0);
+  await expect(page.getByRole('button', { name: 'Caisse', exact: true })).toHaveCount(0);
 
   // --- Création de la boutique (numéro de ticket laissé vide) ---
   await page.locator('input[name="nom"]').fill('Boutique E2E');
@@ -84,14 +84,14 @@ test('1. Un compte neuf crée sa boutique avant tout accès', async ({ page }) =
 
   // Bulle d'avertissement : le numéro sera attribué automatiquement
   await expect(page.getByRole('heading', { name: /Numéro de ticket non renseigné/ })).toBeVisible();
-  await page.getByRole('button', { name: /✅ Enregistrer/ }).click();
+  await page.getByRole('button', { name: /Enregistrer/ }).click();
 
   // --- L'application s'ouvre, avec SA boutique et son code ---
-  await expect(page.getByRole('button', { name: '📊 Tableau de bord', exact: true })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Tableau de bord', exact: true })).toBeVisible();
   await expect(page.locator('.info-utilisateur')).toContainText('ADMIN');
 
-  await page.getByRole('button', { name: '🏪 Boutiques', exact: true }).click();
-  await expect(page.getByText('🏪 Mes boutiques (1)')).toBeVisible();
+  await page.getByRole('button', { name: 'Boutiques', exact: true }).click();
+  await expect(page.getByText('Mes boutiques (1)')).toBeVisible();
   const ligne = page.getByRole('row', { name: /Boutique E2E/ });
   await expect(ligne).toBeVisible();
   // Le code ticket attribué automatiquement (ex. A7K2P9) apparaît dans la ligne
@@ -101,10 +101,10 @@ test('1. Un compte neuf crée sa boutique avant tout accès', async ({ page }) =
 test('2. Le panier de référence s’encaisse et décrémente le stock', async ({ page }) => {
   await connexionAdmin(page);
 
-  await page.getByRole('button', { name: '🧾 Caisse', exact: true }).click();
-  await page.getByPlaceholder('🔍 Nom ou code-barres…').fill('Eau');
+  await page.getByRole('button', { name: 'Caisse', exact: true }).click();
+  await page.getByPlaceholder('Nom ou code-barres…').fill('Eau');
 
-  const eau = page.getByRole('button', { name: /Eau minérale 1L/ });
+  const eau = page.locator('.carte-produit').filter({ hasText: 'Eau minérale 1L' });
   await eau.click();
   await eau.click();
   await expect(page.locator('.saisie-quantite')).toHaveValue('2');
@@ -122,11 +122,11 @@ test('2. Le panier de référence s’encaisse et décrémente le stock', async 
   await expect(ticket.locator('.ticket-total')).toContainText('1 FCFA');
   await expect(ticket).toContainText('Monnaie rendue');
   await expect(ticket).toContainText('4 FCFA');
-  await page.getByRole('button', { name: 'Fermer' }).click();
+  await ticket.getByRole('button', { name: 'Fermer', exact: true }).click();
 
   // --- Stock décrémenté de 2 (102 → 100) ---
-  await page.getByRole('button', { name: '📦 Produits', exact: true }).click();
-  await page.getByPlaceholder('🔍 Rechercher un produit ou un code-barres…').fill('Eau');
+  await page.getByRole('button', { name: 'Produits', exact: true }).click();
+  await page.getByPlaceholder('Rechercher un produit ou un code-barres…').fill('Eau');
   const ligneEau = page.getByRole('row', { name: /Eau minérale 1L/ });
   await expect(ligneEau).toBeVisible();
   await expect(ligneEau).toContainText('100');
@@ -136,7 +136,7 @@ test('3. La sauvegarde restaure les données remplacées', async ({ page }) => {
   await connexionAdmin(page);
 
   // --- Sauvegarde de référence (4 produits) ---
-  await page.getByRole('button', { name: '👥 Comptes', exact: true }).click();
+  await page.getByRole('button', { name: 'Comptes', exact: true }).click();
   await page.getByRole('button', { name: /Créer une sauvegarde/ }).click();
   await expect(page.locator('.message-succes')).toContainText('Sauvegarde');
 
@@ -151,23 +151,23 @@ test('3. La sauvegarde restaure les données remplacées', async ({ page }) => {
   expect(texte).toContain('Pain de mie');
 
   // --- On casse volontairement les données : suppression d'un produit ---
-  await page.getByRole('button', { name: '📦 Produits', exact: true }).click();
-  const recherche = page.getByPlaceholder('🔍 Rechercher un produit ou un code-barres…');
+  await page.getByRole('button', { name: 'Produits', exact: true }).click();
+  const recherche = page.getByPlaceholder('Rechercher un produit ou un code-barres…');
   await recherche.fill('Pain');
   const lignePain = page.getByRole('row', { name: /Pain de mie/ });
   await expect(lignePain).toBeVisible();
-  await lignePain.getByRole('button', { name: '🗑️' }).click();
+  await lignePain.getByRole('button', { name: 'Supprimer Pain de mie' }).click();
   await expect(lignePain).toHaveCount(0);
 
   // --- Restauration du fichier : le produit revient ---
-  await page.getByRole('button', { name: '👥 Comptes', exact: true }).click();
+  await page.getByRole('button', { name: 'Comptes', exact: true }).click();
   await page.locator('input[type="file"]').setInputFiles(fichier);
 
   await expect(page.locator('.message-succes')).toContainText('Restauration terminée');
   await expect(page.locator('.message-succes')).toContainText('4 produit(s)');
 
-  await page.getByRole('button', { name: '📦 Produits', exact: true }).click();
-  await page.getByPlaceholder('🔍 Rechercher un produit ou un code-barres…').fill('Pain');
+  await page.getByRole('button', { name: 'Produits', exact: true }).click();
+  await page.getByPlaceholder('Rechercher un produit ou un code-barres…').fill('Pain');
   await expect(page.getByRole('row', { name: /Pain de mie/ })).toBeVisible();
 
   fs.rmSync(fichier, { force: true });
