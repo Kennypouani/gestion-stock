@@ -1,0 +1,3 @@
+# Fins de ligne : Git garde les scripts .sh en LF dans le depot,
+# meme quand un fichier est modifie sous Windows.
+*.sh text eol=lf
